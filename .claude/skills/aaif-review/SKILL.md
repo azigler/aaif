@@ -40,14 +40,14 @@ never by underselling a piece that genuinely is the higher type.
 | Type (`detected_type`) | Points | What it is |
 |---|---|---|
 | `social_thread` | 5 | a substantive thread/post with developer value W38: a post with a short embedded screen recording of a concrete first-use workflow clears the *more-than-promotion* bar. |
-| `community_help` | 5–15 | answering/supporting in community channels (scope-scaled). **W40: first observed, n=1 at 10** (a public GitHub Discussions thread on a third-party agent framework about its AAIF interoperability, tagged with 5 projects, high confidence). Treat 10 as the observed mid-rung; 5 and 15 are unobserved |
+| `community_help` | 5–15 | answering/supporting in community channels (scope-scaled). **W40: first observed, n=1 at 10** (a public GitHub Discussions thread on a third-party agent framework about its AAIF interoperability, tagged with 5 projects, high confidence). Treat 10 as the observed mid-rung. **W48: n=2, 15 observed** (mentoring at an AAIF event, two project tags, no extra for the second project). 5 is unobserved |
 | `blog_post` | **5 / 15** | a written explainer / case study / opinion piece — **the rung depends on project tie, see below**. Also the landing type for a **whitepaper** (W37: an aaif.io authz whitepaper scored 15 — *"explanatory rather than step-by-step"*) and for a **newsletter issue** with one substantive project section (W37: 15 per issue, scored on the AAIF section only). Also the landing type for a **research paper** (W47: a DOI preprint with a measured finding scored base 15; staff lifted it to 30 as a one-off, saying the categories do not cover research papers and the base stays 15). **Predict 15**; never predict the lift |
 | `short_technical_video` | 15 | a short focused technical video |
 | `tutorial` | 20 | a **step-by-step, reproducible** how-to (the key upgrade over blog) |
 | `podcast_guest` | 20 | a podcast appearance **W38: the HOST of an interview with a project maintainer also scores 20** (n=1, high confidence) — the host-vs-guest risk did not bite. |
 | `meetup_talk` | **20 / 25** | a talk given at a meetup — **two live rungs (W35: the 20-rung solidified n=8, alongside n=14 at 25, both active in the same month)**. Observed split: user-group / community-session / casual-online venues land **20**; established meetups and flagship community events land **25**. Predict **20** conservatively for community-event sessions; claim 25 only with strong meetup evidence |
 | `livestream` | 25 | a live technical stream |
-| `conference_talk` | 30 | a talk at a conference (verifiable session page). A listed **panel seat** is 30 (W36); **co-speakers** on one session are each credited 30; the **same talk repeated at a different verifiable conference is a new 30** (W37) |
+| `conference_talk` | 30 | a talk at a conference (verifiable session page). A listed **panel seat** is 30 (W36) only when the session page or recording shows project substance: W48, a panel seat whose posts showed no session substance scored base 30, total 10; **co-speakers** on one session are each credited 30; the **same talk repeated at a different verifiable conference is a new 30** (W37) |
 | `organizing_meetup` | **25 / 35** | organizing an event — **two live rungs and the split is UNEXPLAINED** (W40: n=9 at 25, n=10 at 35, but September-recognized cards ran 8 at 25 to 1 at 35, so 25 is now the working default; W37: n=4 at 25, n=9 at 35; project tie, event scale/substance, and organize-plus-talk-bundled each have counterexamples — a 116-registrant, three-talk, five-project chapter event scored 25 for each of two co-hosts). **Predict 25**; treat 35 as upside. Co-organizers of one event are each credited |
 | `workshop` | 35 | a hands-on, multi-part guided session |
 | `course` | 50 | a full multi-lesson course |
@@ -139,10 +139,14 @@ The only variable type. Points track **how substantial + how "upstream"** the wo
   maintainer confirmation, but at **release scope** rather than one cross-cutting PR. Do not
   predict 50 for a single PR, however broad; predict 40 and treat 50 as upside only when
   you authored most of a tagged release. **A release that bundles several distinct fixes
-  can decompose instead (W47, n=1):** staff held it for human review, then credited each
-  independent fix as its own 20-point card (four fixes, 80 in total); a backport of a fix
-  already credited earned nothing. For a multi-fix release, predict one 20 card per
-  distinct fix, not one 50.
+  is scored per fix instead (W47-W48, n=3):** staff hold it for human review (4-5 days),
+  then credit each distinct unit. W47 gave four separate 20-point cards (80 in total); W48
+  gave two releases ONE card each, with the total the sum of the units (235 for 13 units,
+  300 for 15 fixes). The unit rungs seen: 5 (a display tweak), 10 (a maintenance
+  procedure), 15 (a fixture or CI fix), 20 (a fix), 25 (a feature; a two-PR feature counts
+  once). Backports, version bumps and a fix shared across two release lines earn nothing
+  extra. For a multi-fix release, predict "per-fix, held for staff", about 20 per fix;
+  never predict a total, and never predict one 50.
 - **Article + apparatus are credited SEPARATELY (W38, n=3).** A measured article scores
   `blog_post` 15 and the **pinned public harness behind it** (harness code + raw results +
   reproduction docs, authored by you, submitted as its **own** issue) scores a separate
@@ -265,6 +269,9 @@ These patterns get **rejected with no scorecard**. Flag any that apply:
   communication** did not establish coverage of the **specific A2A protocol**; a **personal
   ambassador-appointment announcement** does not qualify under the community policy. Ticking a
   project means covering THAT canonical project, not a namesake, a neighbour or an event name.
+  W48 repeated it on new cards: an article on a cloud vendor's similarly named agent sandbox
+  was rejected as not OpenSandbox, and talks whose slides mention MCP only in passing were
+  rejected as not substantive coverage. The slides or the text are the evidence.
   Since the audit, every new rationale opens with an **eligibility route** —
   `canonical AAIF project contribution`, or `General AAIF community` (AAIF chapter events and
   recaps, schema project `other`, no project credit claimed) — and then cites the **exact
