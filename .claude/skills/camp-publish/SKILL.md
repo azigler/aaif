@@ -27,7 +27,7 @@ the repo's two-tier rule).
 metis Obsidian vault (SOURCE OF TRUTH)  ──fetch-camp.sh──▶  ~/andrewzigler3/in/camp
    .../Zettelkasten/camp/YYYYMMDD <slug>.md   (ssh+tar, live)        (a fetch TARGET, not the source)
                                                        │
-                          andrewzigler3-build.timer (daily, 03:00 UTC = 8pm PT, on zig-computer)
+                          andrewzigler3-build.timer (daily, 8pm PT = 03:00Z PDT, 04:00Z PST, on zig-computer)
                                                        │  Vite + Vike prerender ▶ Vercel deploy
                                                        ▼
                                      https://andrewzigler.com/feed/<slug>
@@ -35,7 +35,7 @@ metis Obsidian vault (SOURCE OF TRUTH)  ──fetch-camp.sh──▶  ~/andrewzi
 - **Source of truth is the metis Obsidian vault's `camp/` folder** — NOT `in/camp` (clobbered on
   every fetch) and NOT the `azigler/zettelkasten` git repo (a backup the *fallback* uses).
 - The build pulls camp **live from the vault** at build time. **To make a given day's publish,
-  land the note in the vault BEFORE the 03:00 UTC (8pm PT) build.** Fallback path (metis down) reads
+  land the note in the vault BEFORE the 8pm PT build (03:00Z in PDT, 04:00Z in PST; check `systemctl --user list-timers`).** Fallback path (metis down) reads
   the zettelkasten repo, kept current by metis's backup cron.
 
 ## Step 1 — Build the publish note
@@ -144,7 +144,7 @@ HTML/plain markdown was rejected twice: the deliverable's own pipeline is the on
 honest preview.
 Write `PUBLISH.md` to the vault's `camp/` as `YYYYMMDD <slug>.md` (space after the date; the path has
 spaces → quote it). Exact SSH target + path + command: **`.local/camp-publish-infra.md`**. Then verify
-the landed file's frontmatter + line count over SSH. Land **before 03:00 UTC (8pm PT)** to catch that
+the landed file's frontmatter + line count over SSH. Land **before the 8pm PT build (03:00Z PDT, 04:00Z PST)** to catch that
 day's publish.
 
 ## Step 4 — Verify after publish
@@ -164,7 +164,7 @@ Then keep any review gist in sync, and proceed to the (separate, gated) `/aaif-r
 
 ## Gotchas (learned building this)
 - **Lexicon strips unknown frontmatter fields** — a typo'd key vanishes silently. Match the schema exactly.
-- **Date is the PT date.** The build fires 03:00 UTC = 8pm PT; a piece landing the evening of the 8th
+- **Date is the PT date.** The build fires at 8pm PT (03:00Z in PDT, 04:00Z in PST: the timer is in local time); a piece landing the evening of the 8th
   (PT) publishes on the 8th, even though UTC has ticked to the 9th. Filename + `published` use the PT date.
 - **MDX ≠ markdown.** Bare `<word>` or `{obj}` in prose is parsed as JSX and breaks the build. Keep them in code.
 - **Source is the vault, not `in/camp` or the git repo.** Writing to `in/camp` is pointless (clobbered);
