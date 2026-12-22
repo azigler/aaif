@@ -45,6 +45,8 @@ Prereq: `gh` authed as `azigler` with read access to the private `aaif/ambassado
 
 ### 1. Snapshot the submissions (issues)
 ```bash
+# Faster for the scorecards: one `git clone --depth 1` into a scratch dir (about 1 s), then read
+# the JSON files on disk. Do not fetch them one by one through the API.
 gh api --paginate 'repos/aaif/ambassadors/issues?state=all&per_page=100' \
   --jq '.[] | select(.pull_request==null) | select(.title|startswith("[Submission]")) |
         {n:.number, state:.state,
@@ -158,8 +160,7 @@ br create -t note -p 3 "radar: <YYYY-Www> AAIF landscape learnings" \
   -d "<participant-free distillation: type/project trend deltas; over-rotation signal;
       under-served lanes as opportunity+dev-value; grading calibration (model still holds? / drift);
       NO named peers, NO ranking.>"
-br close <id>
-git add .beads/issues.jsonl && git commit -m ":card_file_box: beads: radar note <YYYY-Www> (AAIF landscape learnings)"
+br close <id>   # no git commit: the bead store is on the bd server (aaif-lgyr)
 ```
 Close the note as the last bead step. If more work follows, touch an open bead first
 (`bash ~/.agents/agents/lib/bead-claim.sh touch "$CLAUDE_CODE_SESSION_ID" <open-id> radar`):

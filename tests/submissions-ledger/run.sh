@@ -19,6 +19,22 @@ for r in rows:
     if r["url"] not in md_urls: bad(f"{r['url']}: in jsonl, not in SUBMISSIONS.md")
 for u in md_urls - {r["url"] for r in rows}:
     bad(f"{u}: in SUBMISSIONS.md, not in jsonl")
+def total(label):
+    m = re.search(r'^\| ' + re.escape(label) + r' \| (\d+) \|$', md, re.M)
+    if not m: bad(f"totals row not found: {label}"); return None
+    return int(m.group(1))
+pts = lambda layer: sum(r["points"] or 0 for r in rows if r["layer"] == layer and r["status"] == "approved")
+want = {
+    "Contributions shipped (ledger)": sum(r["layer"] == "ledger" for r in rows),
+    "Pulse contributions logged": sum(r["layer"] == "pulse" for r in rows),
+    "Months with ≥1 contribution": len({r["month"] for r in rows}),
+    "Approved points — ledger": pts("ledger"),
+    "Approved points — pulse": pts("pulse"),
+    "Approved points (scorecard total)": pts("ledger") + pts("pulse"),
+}
+for label, n in want.items():
+    got = total(label)
+    if got is not None and got != n: bad(f"totals: {label} says {got}, rows give {n}")
 if len(md_urls) == 0: bad("positive control: parsed 0 URLs from SUBMISSIONS.md")
 print(f"rows={len(rows)} md_urls={len(md_urls)} latest_shipped={max(r['shipped'] for r in rows)}")
 sys.exit(1 if fail else 0)

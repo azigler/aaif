@@ -113,8 +113,12 @@ git status --short | tee "$REPO/.local/aaif-weekly/$W-dirty-before.txt"
 A non-zero exit from the touch line is a defect to report in the desk mail, not a reason to
 stop the pass.
 
-Files listed there were dirty BEFORE this pass. They are not this pass's to commit, except
-`.beads/issues.jsonl`, the shared bead store, which every bead commit carries.
+Files listed there were dirty BEFORE this pass. They are not this pass's to commit.
+
+**The bead store is on the bd server since 2026-12-22.** The same `br` commands work, but
+`br count`, `br orphans`, `br epic` and `br sync` are refused (dotfiles-2nbrwd adds two of
+them back). Do not commit anything under `.beads/`: the git copy is frozen until Zig rules
+on aaif-lgyr. `br` exit 75 means the server is down and nothing was written.
 
 ## Part 1 — the radar
 
@@ -141,7 +145,8 @@ The ledger row then says `"outcome":"partial"`, with the failure in its note.
 ```bash
 REPO=/home/ubuntu/aaif; cd "$REPO" || exit 1
 br stats
-echo "before: open=$(br count --status open) in_progress=$(br count --status in_progress) ready=$(br ready --json | jq length)"
+n() { br list --status "$1" --limit 0 --json | jq -e .total; }   # `br count` is refused on the server
+echo "before: open=$(n open) in_progress=$(n in_progress) ready=$(br ready --limit 0 --json | jq 'if type=="object" then .total else length end')"
 ```
 
 Write the `before:` line into REPORT exactly as printed. Part 1's note bead is already in
@@ -172,14 +177,16 @@ week's first items. In this order:
 0. `br ready`: confirm each ready bead is still live and still ready.
 1. `br list --status in_progress`: a claim with no commit or comment in 7 days is a
    zombie. Release it to `open`, or comment why it is still live.
-2. `br orphans --json`: read `latest_commit_message` first (`/triage`'s jq line). A
+2. `br orphans --json` (refused on the server until dotfiles-2nbrwd lands; until then grep
+   `git log` since the last run for each open bead id): read `latest_commit_message` first (`/triage`'s jq line). A
    filing commit is a false positive: leave the bead alone.
 3. `br stale --days 14`: close (rule 3), fold, add an edge, or keep with a reason.
 4. `br blocked`: confirm each blocker is real and still open.
-5. `br epic close-eligible --dry-run`: close only the epics that are truly done, one at a
+5. `br epic close-eligible --dry-run` (same limit; until then list the open children from
+   `br list --json --limit 0`, field `.parent`): close only the epics that are truly done, one at a
    time. The bare verb, without `--dry-run`, closes all of them.
-6. Duplicates: compare open titles within every title prefix (`br list --json | jq -r
-   '.[].title'`, grouped by the text before the first colon). Fold only exact
+6. Duplicates: compare open titles within every title prefix (`br list --limit 0 --json | jq -r
+   '.issues[].title'`, grouped by the text before the first colon). Fold only exact
    duplicates. Near-duplicates get a comment that links them.
 7. Re-rank: read the open P1 list. A P1 with no activity in 21 days is a candidate to
    move to P2. Move at most 5, each with a comment that says why.
@@ -258,6 +265,9 @@ The desk wired it here on 2026-11-07 (`dotfiles-kzicl`).
    `mem_lines`, `claude_md_lines`, `skill_desc_bytes`, `stale_mem_files`. A number you
    could not measure is the string `"COULD-NOT-EVALUATE"`, never 0.
 4. Put the before and after numbers, and each proposal, in the RAN part of the desk mail.
+5. Run the weekly reflect (weekly.md, 8a-8d) in this window: the reads, one small soul edit
+   with `soul-lint.sh` before and after, and the `reflect` and `soul` objects on the ledger
+   row. Also list the open `friction` beads (weekly.md, 7g); each needs a state this run.
 
 ### Step 5. Leak check before any commit
 
@@ -266,7 +276,7 @@ covers everything this pass changed:
 
 ```bash
 REPO=/home/ubuntu/aaif; cd "$REPO" || exit 1; git fetch -q origin
-git diff -U0 origin/main -- .beads/issues.jsonl SUBMISSIONS.md | command grep -n -E '^\+.*\.local/' || echo "leak-check: beads clean"
+git diff -U0 origin/main -- . | command grep -n -E '^\+.*\.local/' || echo "leak-check: diff clean"
 tail -1 refs/pulse-ledger.jsonl | jq -r .note | command grep -n '\.local/' || echo "leak-check: ledger note clean"
 ```
 
@@ -327,8 +337,8 @@ Believe only a `POST_SEND_RESULT=` line.
 
   Replace every `<...>` in NOTE before you run it. A week with no actions and a quiet
   radar logs `"outcome":"quiet"`. A failed radar logs `"outcome":"partial"`.
-- `br sync --flush-only`. Then run Step 5. Then commit by explicit path:
-  `.beads/issues.jsonl`, `refs/pulse-ledger.jsonl`, `SUBMISSIONS.md` if radar changed it,
+- Run Step 5. Then commit by explicit path (never `.beads/`, see Step 0):
+  `refs/pulse-ledger.jsonl`, `SUBMISSIONS.md` if radar changed it,
   the Step 4 lint-fix paths, and the Step 8 handoff note. Subject
   `:broom: aaif-weekly <YYYY-Www>: <n> closed, <n> folded`, trailer `Bead: aaif-ub9x`.
   Push. On rejection: `git fetch origin && git merge --no-edit origin/main`, then push

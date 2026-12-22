@@ -131,6 +131,10 @@ The only variable type. Points track **how substantial + how "upstream"** the wo
   40 when it is architecture-scale and merged via PR with every layer visible (guardrails,
   deployment assets, tests, CI, docs, AGENTS.md, gateway config) — the reviewer reads
   *structure*, never runs code.
+  **W52 (3 more own-repo 40s):** a pack of four complete Agent Skills (scripts, references,
+  samples, tests), a policy-controlled sandbox runner with MCP and goose integration, and one
+  broad merged own-repo PR. The working line: **several complete, separately usable parts** is
+  40; one self-authored tool is still 25.
 - **50** — **observed (W44, n=7 of 196 `project_contribution` cards).** Two shapes: a
   maintainer's **release-scale** body of upstream work, one card per tagged release (the
   release notes attribute most of its merged PRs to the submitter, and the card cites the
@@ -145,7 +149,11 @@ The only variable type. Points track **how substantial + how "upstream"** the wo
   300 for 15 fixes). The unit rungs seen: 5 (a display tweak), 10 (a maintenance
   procedure), 15 (a fixture or CI fix), 20 (a fix), 25 (a feature; a two-PR feature counts
   once). Backports, version bumps and a fix shared across two release lines earn nothing
-  extra. For a multi-fix release, predict "per-fix, held for staff", about 20 per fix;
+  extra. **W52 (n=10 bundles, 225 to 960):** one card with the sum is now the settled shape;
+  a cross-surface feature inside a bundle can count 40, a group of advisories closed by one
+  fix counts once, and a revert of earlier credited work earns nothing. A third shape of 50
+  (n=1): a curriculum-scale refresh of a public course repo, many merged PRs grouped as one
+  card. For a multi-fix release, predict "per-fix, held for staff", about 20 per fix;
   never predict a total, and never predict one 50.
 - **Article + apparatus are credited SEPARATELY (W38, n=3).** A measured article scores
   `blog_post` 15 and the **pinned public harness behind it** (harness code + raw results +
@@ -153,6 +161,10 @@ The only variable type. Points track **how substantial + how "upstream"** the wo
   `project_contribution` 25 — *"credits the reusable technical apparatus rather than the
   article."* A measured study is therefore a 15 + 25 = **40-point shape** when the apparatus
   is published as its own artifact.
+
+  **The limit (W52):** a walkthrough and the sample it walks through are ONE award when they
+  show the same example (the tutorial was rejected and credited inside the sample's card). The
+  apparatus earns its own card only when a developer can use it without the article.
 
 So a merged non-trivial upstream PR beats a demo repo; a demo repo beats a docs typo.
 If the goal is points, **merge it upstream** and make the merge visible — and if the
@@ -253,7 +265,8 @@ These patterns get **rejected with no scorecard**. Flag any that apply:
 - **Translation or cross-post of an already-submitted article → 0** (new, W36): *"Cross-posts
   or translations of the same article count once"* — a second-language version of a credited
   post scored nothing. Syndication (own site + aaif.io + LinkedIn Pulse) is ONE submission;
-  submit the canonical URL once. **W41: splitting does not multiply credit.** An aaif.io
+  submit the canonical URL once. (W52: staff credited one localized reference sheet at 10 as
+  its own decision; keep predicting 0.) **W41: splitting does not multiply credit.** An aaif.io
   republication of an already-credited article, split into two parts, scored 0 for each part;
   the reviewer counted the earlier complete article as the single credit.
 - **Project mentioned only in passing → 0, in every type** (confirmed W36 across slides, a
@@ -269,6 +282,7 @@ These patterns get **rejected with no scorecard**. Flag any that apply:
   communication** did not establish coverage of the **specific A2A protocol**; a **personal
   ambassador-appointment announcement** does not qualify under the community policy. Ticking a
   project means covering THAT canonical project, not a namesake, a neighbour or an event name.
+  W52 rejected two more WebMCP talks: an award removed in the audit does not carry over.
   W48 repeated it on new cards: an article on a cloud vendor's similarly named agent sandbox
   was rejected as not OpenSandbox, and talks whose slides mention MCP only in passing were
   rejected as not substantive coverage. The slides or the text are the evidence.
@@ -301,6 +315,11 @@ These patterns get **rejected with no scorecard**. Flag any that apply:
   post-start course contribution."* The reviewer checks the **repo history** for the true
   publication date (and, notably, also verified the license and counted the lessons). The
   eligible move is a genuinely **new** post-start artifact, not a refresh of an old one.
+- **Talk with only an event page → `needs-info`** (W52, n=4 in one week) — the program proves
+  the session happened, not what it taught. Attach slides, a recording or session notes that
+  show the project material. A repeat of the same talk at a new venue is a staff decision.
+- **README and code disagree → `needs-info`** (W52) — the reviewer compares README claims with
+  the source and asks for a merged correction before it scores.
 - **Evidence inconsistency** (W33) — the reviewer genuinely reads the whole artifact (all
   slides of a 28-slide deck) and cross-checks it against the submission: a deck labeled for
   a *different event* than the submitted session was called out in a rejection. Make sure

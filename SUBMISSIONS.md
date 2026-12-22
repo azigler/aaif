@@ -56,12 +56,12 @@ Row template (copy when a standalone thread / community-help interaction ships):
 
 | Metric | Value |
 |---|---|
-| Contributions shipped (ledger) | 6 |
+| Contributions shipped (ledger) | 7 |
 | Pulse contributions logged | 1 |
-| Months with ≥1 contribution | 5 |
-| Approved points — ledger | 100 |
+| Months with ≥1 contribution | 6 |
+| Approved points — ledger | 120 |
 | Approved points — pulse | 5 |
-| Approved points (scorecard total) | 105 |
+| Approved points (scorecard total) | 125 |
 
 _Updated as submissions are approved. The AAIF scoreboard is the source of truth
 for official points; this table mirrors it for the portfolio._
