@@ -17,8 +17,8 @@ scratch/
 *.tmp
 
 # beads: the task list is private and lives on the bd server (Zig 2026-12-23, aaif-lgyr)
-.beads/issues.jsonl
-.beads/issues.jsonl.stamp
+.beads/issues.jsonl*
+.beads/.~issues.jsonl.tmp.*
 .beads/bd-migrated
 .beads/*.db
 .beads/*.db-shm
