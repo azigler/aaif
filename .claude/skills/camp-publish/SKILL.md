@@ -119,7 +119,8 @@ The tailnet staging server (`aaif-stage-review`) that this step used is retired.
 ## Step 3 — Land it in the vault, after Zig's yes
 
 Write `PUBLISH.md` to the vault's `camp/` as `YYYYMMDD <slug>.md` (space after the date; the path has
-spaces → quote it). Exact SSH target + path + command: **`.local/camp-publish-infra.md`**. Then verify
+spaces → quote it). Write it with `~/andrewzigler3/scripts/zk-write.sh create`, the only
+sanctioned write path, never by hand over SSH. Details: **`.local/camp-publish-infra.md`**. Then verify
 the landed file's frontmatter + line count over SSH. Land **before the 8pm PT build (03:00Z PDT, 04:00Z PST)** to catch that
 day's publish.
 

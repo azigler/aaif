@@ -12,7 +12,7 @@ Active reference material the harness loads to do the work. The deliverable of
 | [`research-paper-pipeline.md`](research-paper-pipeline.md) | The venue-neutral research-paper / whitepaper cookbook — the deep reference behind the `/research-paper` skill. |
 | [`pulse-ledger.jsonl`](pulse-ledger.jsonl) | Append-only JSONL record of autonomous loop ticks (e.g. `aaif-radar`) and their outcomes/proof — so nothing runs unaccounted for. |
 | `session-handoff--<window>.md` | The rotating handoff notes written by `/offboard`, one per tmux window (`refs/.handoff-per-window` opts in): [`session-handoff--aaif.md`](session-handoff--aaif.md) for the main seat, `session-handoff--aaif-weekly.md` for the weekly window. Each holds the state at the end of that window's last session (open beads, what to do first next). |
-| [`draft-review-surface.md`](draft-review-surface.md) | Zig's standing weekly draft-review process (ruled 2026-08-28): every draft ships to a hosted review page, never to the terminal. |
+| [`draft-review-surface.md`](draft-review-surface.md) | Zig's standing weekly draft-review process (ruled 2026-08-28): every draft ships as a built page on the compendium, off the website, never to the terminal. |
 | [`interview-first-drafting.md`](interview-first-drafting.md) | The interview-first drafting process for long-form pieces under Zig's name (ratified 2026-08-28): quarry the draft from his own words, then edit. |
 | **`program/`** | The Ambassador Program itself. |
 | [`program/ambassador-program.md`](program/ambassador-program.md) | **Authoritative mechanics** — commitment, contribution types, the submission workflow, the points table, scorecards, perks, renewal. Distilled from the handbook. |
