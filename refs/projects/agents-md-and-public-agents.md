@@ -78,9 +78,10 @@ style · testing · security · commit/PR workflow · dev-env tips.
 | Hierarchy | Nearest file wins | Global + project + subdir |
 | Size | 32 KiB cap | ~200 lines guideline |
 
-Claude Code does **not** read AGENTS.md natively by default. Bridges: a
-`CLAUDE.md` whose first line is `@AGENTS.md`, or `/init` with an existing
-AGENTS.md. ~90% content overlap reported — keep Claude-specific features
+Claude Code reads AGENTS.md natively since 2.1.277: by default it loads AGENTS.md
+only when the project has no CLAUDE.md variant (checked in 2.1.283 on 2026-09-26;
+test it again before you print it). For a project with both files, the bridge is a
+`CLAUDE.md` whose first line is `@AGENTS.md`, or a symlink. ~90% content overlap reported — keep Claude-specific features
 (imports/hooks/skills) in CLAUDE.md, push shared content to AGENTS.md.
 
 **Live spec debates = contribution openings:** #185 (different AGENTS.md per
