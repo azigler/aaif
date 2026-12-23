@@ -93,6 +93,17 @@ A bad note **fails the whole www build and skips the deploy**, so gate on two ch
 
 ## Step 2.5 — The PREVIEW LOOP (tailnet review page, Zig's standing format — 2026-08-16)
 
+> **No draft goes on the website before Zig's yes, hidden or not** (Zig, 2026-12-23,
+> verbatim: "Don't use the "status: hidden" to publish drafts to the website bc you can
+> still find them publicly. The better way would be to build the page and put it on the
+> compendium for me to open in a tab and see with all the styling and stuff, entirely off
+> the website. Just use the build process then move the result to compendium"). So: never
+> land a draft in the vault, and never use `status: hidden` as a preview. az3 is building
+> one command for this in `~/andrewzigler3` (`scripts/draft-preview.sh`). Until it is on
+> main, send az3 the draft file and it makes the preview. The staging server in steps 4-5
+> below is the old way: do not start it.
+
+
 **Zig reviews drafts as the rendered az3 page, never raw markdown or a hand-built HTML
 page.** ("Make the artifact you'll actually deliver.") The loop, verified end-to-end:
 
