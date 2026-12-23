@@ -91,68 +91,33 @@ A bad note **fails the whole www build and skips the deploy**, so gate on two ch
    `SKIP_CAMP_FETCH=1` stops fetch:camp from clobbering the local note; `in/`+`out/` are gitignored, so
    this has no lasting/tracked effect (the real 8pm fetch re-pulls from the vault).
 
-## Step 2.5 — The PREVIEW LOOP (tailnet review page, Zig's standing format — 2026-08-16)
+## Step 2.5 — The preview: the real page, off the website
 
-> **No draft goes on the website before Zig's yes, hidden or not** (Zig, 2026-12-23,
-> verbatim: "Don't use the "status: hidden" to publish drafts to the website bc you can
-> still find them publicly. The better way would be to build the page and put it on the
-> compendium for me to open in a tab and see with all the styling and stuff, entirely off
-> the website. Just use the build process then move the result to compendium"). So: never
-> land a draft in the vault, and never use `status: hidden` as a preview. az3 is building
-> one command for this in `~/andrewzigler3` (`scripts/draft-preview.sh`). Until it is on
-> main, send az3 the draft file and it makes the preview. The staging server in steps 4-5
-> below is the old way: do not start it.
+**Zig, 2026-12-23, verbatim:** "Don't use the "status: hidden" to publish drafts to the
+website bc you can still find them publicly. The better way would be to build the page and
+put it on the compendium for me to open in a tab and see with all the styling and stuff,
+entirely off the website. Just use the build process then move the result to compendium".
 
+- **No draft goes in the vault before his yes**, hidden or not.
+- **He reviews the rendered page**, never raw markdown or a hand-built HTML page.
+- az3 owns the command: `scripts/draft-preview.sh` in `~/andrewzigler3`. It runs the site's
+  real build in a worktree and puts the one page on the compendium. How to call it:
+  `~/andrewzigler3/.claude/skills/zettelkasten/SKILL.md`, section 6.5.
 
-**Zig reviews drafts as the rendered az3 page, never raw markdown or a hand-built HTML
-page.** ("Make the artifact you'll actually deliver.") The loop, verified end-to-end:
+1. Write the draft in the Step 1 shape and run the MDX check (Step 2.1). A placeholder
+   `published:` date and a working title are fine; say so in the review message.
+2. **Mail az3 the draft file and the header image** (`post.sh send az3`). az3 runs the
+   command and sends back the address. The page is published under seat az3.
+3. Open the address before you give it to Zig: title, header, figures, and phone width
+   (390px). Give him the full-design address, which ends in `?raw=1`. The phone menu button
+   and MDX live components do not run in a preview: tell him if the draft has them.
+4. A new draft goes to the **same** page (`--id <cp-id>`), so his address stays the same.
+5. Header and data files stay local until he approves. They go to the CDN at publish.
 
-1. Transform the working draft into a lexicon-valid note (Step 1 shape). Placeholder
-   `published:` date + working-title are fine for preview; note them in the review message.
-2. MDX-compile check (Step 2.1), then the safe local build (Step 2.2 — `SKIP_CAMP_FETCH=1`,
-   no vault touch, no deploy; `in/` + `out/` are gitignored so az3's normal build is
-   untouched).
-3. **Remove the note from `in/camp/` immediately after the build** — the 8pm timer's own
-   fetch would clobber it anyway, but never leave a draft where a build might see it.
-   (The build may RENAME the note `.md` → `.mdx` when it carries MDX components —
-   match by slug, not the exact filename you copied in.)
-3.5. **Re-place hand-copied assets after EVERY rebuild** — `out/` is regenerated
-   wholesale, so a hero referenced as `image: "/preview-hero.png"` (a file that exists
-   only hand-copied into `out/…/client/`) is silently deleted by each rebuild and the
-   staged page loses its image (bitten twice: v8 review 8/16, v9 review 8/21). After
-   `vite build`, always:
-   `cp <submission>/images/<locked-hero>.png ~/andrewzigler3/out/www-andrewzigler-com/client/preview-hero.png`
-   then probe it (`curl -s -o /dev/null -w '%{http_code}' <url>/preview-hero.png` → 200).
-   Pre-approval assets stay OFF the public CDN — this local copy is the only sanctioned
-   serving path for preview imagery.
-4. **Copy the built client dir to a protected staging path, and serve THAT** —
-   never the live `out/`:
-   ```bash
-   rsync -a --delete ~/andrewzigler3/out/www-andrewzigler-com/client/ ~/.local/share/aaif-stage/client/
-   ```
-   then a systemd user unit (`aaif-stage-review`, transient via `systemd-run --user`
-   — it does NOT survive reboot, recreate after one) running
-   `python3 -m http.server 18271 --bind $(tailscale ip -4)` with working dir
-   `~/.local/share/aaif-stage/client`, and hand Zig the plain URL
-   `http://zig-computer.tailfb4637.ts.net:18271/feed/<slug>/`. Never bind 0.0.0.0
-   (this box carries the public edge); never put pre-approval content on the public
-   CDN (a Zig-PICKED hero is post-approval — CDN is its durable home, see 3.5).
-   Verify with a headless-Chrome screenshot before alerting.
-   **Why the copy is load-bearing (paid for 2026-08-21, twice in one day):** az3's
-   own scheduled pipeline (`npm run build:az` — fetch:camp + clean-target-output +
-   full rebuild + snapshot-now) regenerates `out/` on ITS schedule, so a review
-   page served from live `out/` vanishes mid-review — first the hand-copied hero,
-   then the entire staged page (404 under Zig's cursor). The snapshot copy is
-   immune; refresh it deliberately on each re-stage.
-5. On re-drafts, repeat 1-4 (same unit restarts with the same port). Tear the unit down
-   after Zig signs off (`systemctl --user stop aaif-stage-review`).
+The tailnet staging server (`aaif-stage-review`) that this step used is retired.
 
-Gotchas paid for while building this loop: `stage.sh`-style nohup serving leaves orphan
-python children whose pidfile lies (a dead subshell + a live child = false "not-running",
-then a port-occupied systemd unit fails while the stale server answers your verification
-curl) — use the supervised unit from the start. And a review page hand-built as custom
-HTML/plain markdown was rejected twice: the deliverable's own pipeline is the only
-honest preview.
+## Step 3 — Land it in the vault, after Zig's yes
+
 Write `PUBLISH.md` to the vault's `camp/` as `YYYYMMDD <slug>.md` (space after the date; the path has
 spaces → quote it). Exact SSH target + path + command: **`.local/camp-publish-infra.md`**. Then verify
 the landed file's frontmatter + line count over SSH. Land **before the 8pm PT build (03:00Z PDT, 04:00Z PST)** to catch that
