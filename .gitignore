@@ -16,7 +16,10 @@
 scratch/
 *.tmp
 
-# beads local db (the JSONL is the source of truth, committed; the SQLite is derived)
+# beads: the task list is private and lives on the bd server (Zig 2026-12-23, aaif-lgyr)
+.beads/issues.jsonl
+.beads/issues.jsonl.stamp
+.beads/bd-migrated
 .beads/*.db
 .beads/*.db-shm
 .beads/*.db-wal

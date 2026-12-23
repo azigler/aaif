@@ -40,7 +40,7 @@ quick-reference harness; this is the fuller "how we work" doc. Short version:
    the leverage noted.
 
 8. **Build in the open.** The repo is public on purpose. Keep it presentable;
-   the harness and the backlog are themselves part of the ambassador story.
+   the harness and the research are themselves part of the ambassador story.
 
 9. **Capture what you learn.** New facts about a project go back into
    `refs/projects/*`; decisions and gotchas become `research:`/`note` beads. The

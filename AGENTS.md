@@ -3,7 +3,7 @@
 > Public repo. Andrew is an **inaugural (2026) AAIF Ambassador** — 1 of 138
 > across 41 countries. GitHub: **azigler**. This repo is where his ambassador
 > work is scaffolded, tracked, and built **in the open** — the harness, the
-> research, the submission backlog, and the portfolio of shipped contributions.
+> research, and the portfolio of shipped contributions. The task list is private.
 >
 > Think of it as `coding-jams` but for ambassador work: a single home with its
 > own beads, refs, and Claude harness, geared to producing **a steady stream of
@@ -150,7 +150,8 @@ program + per-lane groupings) · `submission:` (one shippable contribution, the 
 ## File layout
 
 Root: `CLAUDE.md`, `README.md` (public face), `SUBMISSIONS.md` (public portfolio index).
-`.beads/` = tasks (prefix aaif). `.claude/practices.md` = the ambassador practice spec.
+`.beads/` = tasks (prefix aaif), PRIVATE: they live on the bd server and are never committed
+(Zig 2026-12-23, aaif-lgyr). `.claude/practices.md` = the ambassador practice spec.
 `.claude/skills/<name>/` = one Routing row each; housekeeping = the index-vs-disk lint.
 `refs/` = reference material, indexed by `refs/README.md` (deeper research accrues as
 `study` beads, not a refs/research/ dir). `submissions/<YYYY-MM>-<slug>/` = one folder per
@@ -195,6 +196,6 @@ contribution. `.local/` = PRIVATE (gitignored): source PDFs, Asana hub IDs, note
 
 ## Learning in the open
 
-The harness, the backlog, and the mistakes are public so others can learn how an
+The harness, the research, and the mistakes are public so others can learn how an
 agentic-AI practitioner actually does the work; occasionally that is a contribution in its
 own right ("here's the system I built to be a better ambassador"). Keep it presentable.

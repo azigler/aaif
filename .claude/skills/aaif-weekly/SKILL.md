@@ -117,8 +117,8 @@ Files listed there were dirty BEFORE this pass. They are not this pass's to comm
 
 **The bead store is on the bd server since 2026-12-22.** The same `br` commands work, but
 `br count`, `br orphans`, `br epic` and `br sync` are refused (dotfiles-2nbrwd adds two of
-them back). Do not commit anything under `.beads/`: the git copy is frozen until Zig rules
-on aaif-lgyr. `br` exit 75 means the server is down and nothing was written.
+them back). The task list is private (Zig 2026-12-23, aaif-lgyr): never commit it, and never
+put a public export of it in the repo. `br` exit 75 means the server is down and nothing was written.
 
 ## Part 1 — the radar
 

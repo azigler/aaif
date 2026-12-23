@@ -14,8 +14,7 @@ the neutral home for the standards behind agents:
 **[agentgateway](https://agentgateway.dev)**.
 
 This repository is where I do that work **in the open** — the research, the
-backlog, the harness I use to produce contributions, and the portfolio of what
-I've shipped. The full cohort is at [aaif.io/ambassadors](https://aaif.io/ambassadors).
+harness I use to produce contributions, and the portfolio of what I've shipped. The full cohort is at [aaif.io/ambassadors](https://aaif.io/ambassadors).
 
 ## Why this repo is public
 
@@ -38,7 +37,6 @@ still passes a human-verification gate before it ships.
 | [`submissions/`](submissions/) | One folder per contribution (drafts, code, assets). |
 | [`CLAUDE.md`](CLAUDE.md) | The harness — how the agent + I run the submission pipeline. |
 | [`.claude/practices.md`](.claude/practices.md) | The ambassador practice spec. |
-| [`.beads/`](.beads/) | Task tracking (the idea backlog + work in flight). |
 
 ## The four projects (and where I'm contributing)
 
@@ -80,9 +78,11 @@ in [`.claude/skills/`](.claude/skills/):
 
 Work is tracked, not remembered:
 
-- **Beads** ([`.beads/`](.beads/)) — every idea, submission, and task is a
-  tracked issue with a description, acceptance criteria, and status. `br ready`
-  answers "what's next."
+- **Beads** — every idea, submission, and task is a tracked issue with a
+  description, acceptance criteria, and status, kept with
+  [beads](https://github.com/gastownhall/beads). The task list itself is private:
+  most of it is internal upkeep. What ships shows up in
+  [`SUBMISSIONS.md`](SUBMISSIONS.md).
 - **The session handoff** ([`refs/session-handoff.md`](refs/session-handoff.md))
   — a rotating note written at the end of each working session so the next one
   starts with full context.

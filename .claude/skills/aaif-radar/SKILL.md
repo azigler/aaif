@@ -20,7 +20,7 @@ them**:
 | Output | Location | Committed? | May name peers? |
 |---|---|---|---|
 | **Full report** | `.local/radar/YYYY-Www.md` | ❌ gitignored | ✅ yes — landscape awareness lives here |
-| **Distilled note** | a **closed `note` bead** in `.beads/` | ✅ committed | ❌ **NEVER** — participant-free model only |
+| **Distilled note** | a **closed `note` bead** (`br`) | ❌ private store | ❌ **NEVER** — participant-free model only |
 
 The note bead preserves *what we learned* (type/project trend deltas, scoring calibration,
 opportunity lanes framed around **developer value**) with **zero** named peers, zero ranking,
@@ -165,7 +165,7 @@ br close <id>   # no git commit: the bead store is on the bd server (aaif-lgyr)
 Close the note as the last bead step. If more work follows, touch an open bead first
 (`bash ~/.agents/agents/lib/bead-claim.sh touch "$CLAUDE_CODE_SESSION_ID" <open-id> radar`):
 the cost report credits no row to a closed bead (harnessd-6xqv1).
-This is the durable, committed memory of what each week taught us — safe because it carries
+This is the durable memory of what each week taught us. The store is private, and the note still carries
 only the model, never the people.
 
 ### Output 3 — a `pulse-ledger` row (radar is a pulse loop; every run leaves a ledger)
