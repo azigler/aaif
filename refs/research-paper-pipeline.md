@@ -1,9 +1,9 @@
 # The research-paper pipeline — a venue-neutral cookbook
 
-The deep reference behind the `/research-paper` skill. It is the paper-lane
-counterpart of `refs/gateway-request-log-cookbook.md`: the skill stays a thin
-"when / how to fire" layer, and the mechanics — the full loop, the directory
-skeleton, the QA gates, the REVIEW-NOTES ledger — live here.
+Read it when `/submission` Step 3 picks a paper, a position paper or a whitepaper; not for a
+blog, thread or recipe. It holds the full loop, the directory skeleton, the QA gates and the
+REVIEW-NOTES ledger. When the paper is ready, go back to `/submission` Step 4 (`/aaif-review`).
+(It was the reference of a `/research-paper` skill until 2026-12-24.)
 
 This cookbook describes a **reusable production loop for a long-form research
 paper, position paper, or whitepaper**. It was ported from the loop that wrote,
@@ -67,7 +67,7 @@ project root for a large initiative). The shape:
 ```
 <project>/
 ├── README.md              # public, vendor-neutral: what the piece is, its status,
-│                          #   and the /research-paper loop it follows
+│                          #   and the loop of this file
 ├── refs/                  # VERBATIM source material — grep-able back to the original
 │   ├── INDEX.md           #   generated once refs/ exceeds ~10 files (generator below)
 │   └── <source-files>     #   captured sources; binary + a markdown rendering of each

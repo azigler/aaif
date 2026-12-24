@@ -90,7 +90,7 @@ For presentations, posters, and social graphics, use the larger end of the scale
 
 ## Logo Assets
 
-AAIF logo files are bundled with this skill in the `assets/` directory. Use these relative paths from the skill root when referencing logo files.
+AAIF logo files are in the `assets/` directory beside this file. Use these relative paths when referencing logo files.
 
 Available logo assets:
 

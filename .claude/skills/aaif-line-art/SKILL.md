@@ -17,7 +17,7 @@ verdict are this skill's law.
 - Flat vector line-art. **Thick black outlines** on every shape. No gradients, no
   shading, no texture.
 - Palette EXACTLY four colors: `#000000` · `#ffffff` · orange `#FF702D` ·
-  lavender `#B6B0D0` (the AAIF secondary palette; see /aaif-brand-guidelines).
+  lavender `#B6B0D0` (the AAIF secondary palette; see refs/brand/aaif-brand-guidelines.md).
   White ground; black-and-white foundation; orange for the *mechanism/emphasis*,
   lavender for the *fleet/population* works well but is not mandatory per image.
 - Robots/agents: mascot-adjacent to the Ambassador badge — simple round heads,
@@ -76,7 +76,7 @@ im.crop((x,y,x+cw,y+ch)).resize((tw,th), Image.LANCZOS).save('header-og.png')
 Inline architecture/flow figures are **hand-authored SVG**, never generated —
 genAI diagrams hallucinate labels. Same palette; `Instrument Sans` with
 sans-serif fallbacks; monospace for header/column names; the brand type scale
-(/aaif-brand-guidelines) for sizes. Worked example:
+(refs/brand/aaif-brand-guidelines.md) for sizes. Worked example:
 `submissions/2026-08-gateway-ledger/images/diagram-ledger.svg`.
 
 ⚠️ **Render-check with a real browser engine, not ImageMagick.** `convert` on
@@ -94,7 +94,7 @@ google-chrome --headless --disable-gpu --screenshot=out.png \
 ## Boundaries
 
 - Pastoral/storybook watercolor (the goose) → `/storybook-header`, not here.
-- Brand rules, logo assets, type scale → `/aaif-brand-guidelines` (authored by
+- Brand rules, logo assets, type scale → `refs/brand/aaif-brand-guidelines.md` (authored by
   AAIF; this skill applies it to the illustration lane, never overrides it).
 - Anything generated here that will PUBLISH goes to the CDN only after Zig's
   sign-off (pre-approval assets stay in the gitignored submission folder).

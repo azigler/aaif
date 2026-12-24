@@ -60,7 +60,6 @@ in [`.claude/skills/`](.claude/skills/):
 | Skill | What it does |
 |---|---|
 | `submission` | The end-to-end pipeline for one contribution: pick → research → build → verify → publish → submit → log → amplify. |
-| `research-paper` | The heavy long-form branch — a venue-neutral paper / whitepaper loop where every claim gets a grep-able test case, gated by a human review note. |
 | `aaif-review` | Score-checks a finished piece (type, points, conformance) and drafts the exact submission issue — then stops at the human gate. |
 | `camp-publish` | Lands a finished piece into my personal-site publish pipeline. |
 | `amplify` | Drafts the announcement and community-help copy for a shipped contribution, and judges whether it stands alone as its own small contribution. Drafting only — posting is always mine. |
@@ -70,8 +69,6 @@ in [`.claude/skills/`](.claude/skills/):
 | `agentgateway` | Read-only observability for a self-hosted agent gateway: audit, cost, trace, and human-gated hardening suggestions. |
 | `pinki-steward` | The weekly upkeep of [pinki](https://github.com/azigler/pinki), the promise tool this repo maintains: it audits the shared ledger, turns real-use findings into upstream issues, and cuts a release only when the downstream test suites pass on the new binary. |
 | `aaif-weekly` | The weekly pass: it runs the radar and the pinki upkeep, then closes the loop on this repo's own work. It closes finished tasks with evidence, folds duplicates, re-ranks the backlog, checks the monthly floor, and runs the housekeeping lint. Anything that needs my decision comes to me as one message. |
-| `aaif-blog-guidelines` | AAIF's own editorial + intake guidelines for blog content (authored by AAIF). |
-| `aaif-brand-guidelines` | AAIF's own brand system for any branded visual or asset (authored by AAIF). |
 | `housekeeping` | Project-local mechanical hygiene — mostly a lint that catches these indexes drifting out of sync with what's actually on disk. |
 
 ### The loop state

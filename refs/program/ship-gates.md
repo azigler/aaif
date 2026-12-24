@@ -18,7 +18,7 @@ the gates are keyed to the surface, not to the repo.
 |---|---|---|
 | **Whitepaper** (LF long-form) | LinearB is the **intentionally-named** benchmark source + byline affiliation; its customers stay out; competitor engineering-intelligence products stay out (DORA-only). | `submissions/_archive/2026-mcp-governance-whitepaper/REVIEW-NOTES.md` (round-4c) |
 | **andrewzigler.com blog** (the accessible lead) | **Strictly vendor-neutral** — no LinearB at all, no product/proof point; point at the category/tooling only. | bead `aaif-uf3` |
-| **AAIF submission** (Ambassador issue + aaif.io blog intake) | Vendor-neutral; member-company posts carry a vendor tie only as **one or two closing sentences with a single external link.** | `.claude/skills/aaif-blog-guidelines/SKILL.md` |
+| **AAIF submission** (Ambassador issue + aaif.io blog intake) | Vendor-neutral; member-company posts carry a vendor tie only as **one or two closing sentences with a single external link.** | `refs/program/aaif-blog-guidelines.md` |
 
 The whitepaper and the blog are **the same idea at two altitudes** (`aaif-uf3`),
 yet their vendor rules are opposites. That is not a mistake to reconcile away — it
@@ -146,7 +146,7 @@ own** — the vendor policy is whatever the linked artifact carries.
 
 ### 3b — AAIF blog intake (aaif.io)
 
-Governed by `.claude/skills/aaif-blog-guidelines/SKILL.md` (Angie Jones / AAIF).
+Governed by `refs/program/aaif-blog-guidelines.md` (Angie Jones / AAIF).
 
 | Gate | Rule | Source |
 |---|---|---|
@@ -204,7 +204,7 @@ check `gates.sh` can run. → Zig's call.
 - bead `aaif-uf3` — the andrewzigler.com blog's strict-neutrality policy, the
   two-altitudes framing, the inherited accuracy gates, the cross-link mandate
   (OPEN-A).
-- `.claude/skills/aaif-blog-guidelines/SKILL.md` — the AAIF blog intake bar
+- `refs/program/aaif-blog-guidelines.md` — the AAIF blog intake bar
   (Surface 3b): vendor-neutral, one closing link, narrative, length, package.
 - `refs/research-paper-pipeline.md` — the venue-neutral build/hygiene QA gates
   (build, page/length, citations-resolve, placeholders, vendor scrub) the
