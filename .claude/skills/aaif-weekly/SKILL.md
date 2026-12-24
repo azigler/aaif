@@ -1,6 +1,6 @@
 ---
 name: aaif-weekly
-description: aaif's weekly pass. Part 1 is the /aaif-radar scan of the submissions landscape. Part 2 closes the loop on aaif's own beads and repo (close done work with evidence, fold duplicates, release stale claims, re-rank, monthly-floor check, housekeeping lint). Ends every run with one four-part desk mail (ran, suggestions, questions for Zig, notes), a bead for every later action, and a refreshed window handoff. Fires from the Sat 15:00 PT timer (pulse-aaif-weekly), or by hand ("aaif weekly", "triage aaif").
+description: aaif's weekly pass. Part 1 is the /aaif-radar scan of the submissions landscape, Part 1b the /pinki-steward upkeep of pinki. Part 2 closes the loop on aaif's own beads and repo (close done work with evidence, fold duplicates, release stale claims, re-rank, monthly-floor check, housekeeping lint). Ends every run with one four-part desk mail (ran, suggestions, questions for Zig, notes), a bead for every later action, and a refreshed window handoff. Fires from the Sat 15:00 PT timer (pulse-aaif-weekly), or by hand ("aaif weekly", "triage aaif").
 ---
 
 # /aaif-weekly — the radar, then close the loop on aaif's own work
@@ -48,7 +48,7 @@ population. Where this file and `/triage` differ, this file wins.
   it printed only `~/aaif`, so today Part 2 runs on aaif alone. If Zig adds a folder,
   repeat Part 2 there with REPO set to it; REPORT and the one ledger row stay aaif's and
   list each folder. `~/pinki` is not on the
-  roster: `/pinki-steward` covers it.
+  roster: Part 1b covers it.
 - REPO = `/home/ubuntu/aaif`. Start every Bash call with `REPO=/home/ubuntu/aaif` and use
   `$REPO/...` paths. Shell state does not survive between calls.
 - W = `$(date +%G-W%V)`. Recompute it in every call that needs it.
@@ -137,6 +137,19 @@ in `.local/radar/`) and Output 2 (the closed `note` bead). Three overrides insid
 If the radar fails (for example, the private repo is unreachable), record
 `radar: failed:<why>` in REPORT and go on to Part 2. Part 2 does not depend on Part 1.
 The ledger row then says `"outcome":"partial"`, with the failure in its note.
+
+## Part 1b — pinki
+
+Since 2026-12-24 (Zig, "Yes, 9 runs", dotfiles-siewqe) the pinki upkeep has no timer of its
+own. Read `.claude/skills/pinki-steward/SKILL.md` and run its Steps 0 to 6, with two overrides:
+
+- **Its commit waits for Step 7.** Write its own `pinki-steward` ledger row, which has its own
+  proof, and commit that with this pass's row.
+- **Its findings go in Step 6's one desk mail.** It sends none of its own. Its post on
+  #pinki-incorporation stays.
+
+A failure here is `pinki: failed:<why>` in REPORT, and Part 2 goes on. When a release is due and
+the suites do not fit in the budget, file or update its bead and do it in the main window.
 
 ## Part 2 — close the loop
 
@@ -320,7 +333,7 @@ Believe only a `POST_SEND_RESULT=` line.
 - Snapshot (after): re-run Step 1's `echo "before: ..."` line with `after:` in place of
   `before:`, and write it to REPORT.
 - REPORT also lists each action with its bead id and the evidence used, and the radar
-  result from Part 1.
+  result from Part 1 and the pinki result from Part 1b.
 - Append ONE LEDGER row, built with `jq` so a quote in the note cannot break it:
 
   ```bash
@@ -367,11 +380,10 @@ handoff; arm the molt only per `/offboard` Step 4.
 
 ## Budget
 
-About 45 minutes for both parts. A pass that needs more is doing too much. Put the rest
+About 60 minutes for all parts. A pass that needs more is doing too much. Put the rest
 in REPORT as next week's first items.
 
 ## Out of scope
 
 The demesne side of this pulse: the `pulse-aaif-weekly` unit pair and its `seats.yml` row
-are consul's, and harnessd's manifest loop entry is warden's. pinki's ledger
-(`/pinki-steward`, Tue).
+are consul's, and harnessd's manifest loop entry is warden's.

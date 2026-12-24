@@ -1,22 +1,24 @@
 ---
 name: pinki-steward
-description: Weekly pinki-steward pulse. Audits the shared pinki ledger, pinki's repo state, and its README and docs against the latest release, triages findings into upstream issues, estate-wrapper beads or usage notes, and logs a pulse-ledger row. Fires from the Tue 13:07 PT timer, on the canary tick the day after a pinki release, or on demand ("audit pinki", "pinki maintenance").
+description: Weekly pinki upkeep, one part of /aaif-weekly. Audits the shared pinki ledger, pinki's repo state, and its README and docs against the latest release, triages findings into upstream issues, estate-wrapper beads or usage notes, and logs a pulse-ledger row. Runs inside /aaif-weekly (Sat), as the check on the day after a pinki release, or on demand ("audit pinki", "pinki maintenance").
 ---
 
-# /pinki-steward — the weekly pinki-steward pulse
+# /pinki-steward — the weekly pinki upkeep
 
 ## What it is
 
 aaif owns pinki. Pinki is the promise tool at github.com/azigler/pinki. The local checkout
-is `~/pinki`. The whole estate writes promises to one shared ledger. This pulse reads that
+is `~/pinki`. The whole estate writes promises to one shared ledger. This pass reads that
 ledger every week, finds defects and usage patterns, and keeps pinki healthy.
 
-Timer: Tue 13:07 PT. A canary tick also fires the day after any pinki release. consul owns
-the systemd unit and the roster row (aaif-eecq).
+WHEN: Part 1b of `/aaif-weekly`, Saturday. It has no timer of its own (Zig, 2026-12-24,
+"Yes, 9 runs", dotfiles-siewqe). THE CHECK AFTER A RELEASE: the seat that cut the release sets
+a one-shot CronCreate for the next day and runs Step 1 and the repo state again.
 
-Timer-lane rules:
+Rules:
 - Never use AskUserQuestion.
-- News goes to the desk: `bash ~/.agents/agents/lib/post.sh send desk --body-file F`.
+- Inside `/aaif-weekly` its findings go in that run's one desk mail. Alone, it sends one of its
+  own: `bash ~/.agents/agents/lib/post.sh send desk --body-file F`.
 - File a P1 `human:` bead only when Zig must decide something.
 
 The tool for the audit is `bin/pinki-audit.py`. It is deterministic, stdlib only, and
@@ -200,15 +202,9 @@ Cut a release only when ALL of these hold:
   Run each suite on the installed binary too: a suite that is red on BOTH is a
   pre-existing estate bug, not this release's. Hold new starts while load1 > 12. On
   2026-10-12 the derived list had 47 suites (the gate used to run a fixed 4).
-- If the release needed a wrapper change, that change is in consul's gate-window PIN, not
-  only on demesne main. Ask consul for the pin sha and check it with `git merge-base
-  --is-ancestor <fix> <pin>`. The gate window runs its suites on a pinned demesne copy,
-  but it uses the one installed `pinki`. Measured on the v0.4.0 canary: the wrapper fix
-  bd3aa4c9 was on main before the install, but gate window 442316 ran on pin 740de725
-  without it. The result was red test-seat-restart (264), promise-watchdog and
-  pulse-ledger-watch runs, plus cascades (consul triage on dotfiles-xcb08). No live
-  reader logged a refusal after the install. The user journal had 0 "no ledger at" lines.
-  In the harness logs, every hit was test, triage or mail text.
+- If the release needs a wrapper change, that change is on demesne main and the live checkout
+  has it, BEFORE the install. Measured on the v0.4.0 canary: a wrapper that came late turned
+  three suites red (dotfiles-xcb08).
 
 A suite that is green on the installed binary and red on the release binary HOLDS the
 release. That is a contract break with the estate wrapper (owner: consul). Mail consul the
@@ -223,7 +219,9 @@ the release binary, bump `Cargo.toml` and `Cargo.lock`, move the
 CHANGELOG `Unreleased` entries under the version, commit `:bookmark: vX.Y.Z — <one line>`
 on `main`, push an annotated tag `vX.Y.Z` (the release workflow builds the asset), then
 `cargo install --path ~/pinki --locked` and confirm `pinki --version`. Mail the desk the
-tag as NEWS, not as a gate. The canary tick the next day checks the estate on it.
+tag as NEWS, not as a gate. Then put the same version in the test VM, where the landing
+suites run: `bash ~/.agents/agents/scheduler/gate-pico-pinki.sh` (two versions made a suite red
+there only, dotfiles-cpzln). The check on the next day looks at the estate on it.
 
 ## Step 6 — OUTPUTS, every tick
 
@@ -245,7 +243,7 @@ tag as NEWS, not as a gate. The canary tick the next day checks the estate on it
 3. One channel post on #pinki-incorporation, published now. It holds the digest and the Step 2
    feedback ask.
 
-Send only overdue or newly lapsed `owed_to_zig` ids in the one desk mail for the pulse.
+Put only overdue or newly lapsed `owed_to_zig` ids in the one desk mail.
 Add the subscription gap from Step 2. Send a needed
 decision, a PR gate, or news of a cut release in that same mail when they apply.
 
@@ -259,5 +257,5 @@ decision, a PR gate, or news of a cut release in that same mail when they apply.
 
 ## Out of scope
 
-Changing `promise-gap.sh`, the watchdog, or the systemd unit (consul). Posting anything on an
+Changing `promise-gap.sh` or the watchdog here (they land through consul). Posting anything on an
 AAIF surface (see the hard rule in `CLAUDE.md`). Writing to the ledger: this skill only reads it.
