@@ -3,38 +3,40 @@ seat: aaif
 session: zig-computer
 window: aaif
 ---
-# Session handoff — 2026-12-23 80deba86
+# Session handoff — 2026-12-24 bf142d2a
 
 ## State at offboard
 - Current branch: main, clean after this note
-- Open promises: run `promise-gap.sh open --entity aaif` (two at 18:05 PT: the pinki issue 41 plan and backlog job 15)
+- Open promises: run `promise-gap.sh open --entity aaif` (two at 14:15 PT: the pinki issue 41 plan and backlog job 33)
 - In-flight: one detached test run that mails its result to this seat. No subagents.
-- Session cron 4d295589 (daily pinki issue 41 check, 09:23 PT, until 12-29): run CronList; create it again if it is gone
+- Session cron 800ae11c (daily pinki issue 41 check, next Fri 12-25 09:53 PT, until 12-29): run CronList; create it again if it is gone
 - Dirty files: none
 - Markers: `.offboard-pending` cleared by this offboard
 - The detail is in the private handoff note of this seat (STATE.md in its ignored private folder): read it first
 
 ## What happened this session (bullets)
-- Mail read, mail send and the close rule are live; mail urgency and more are ready to land
-- RULING (Zig, walk 12-23): the task list of this repo is private, the README says so. Done; aaif-lgyr closed.
-- RULING (Zig, walk 12-23): five articles, one each Tuesday from January 5; the January 19 one is ours to draft (aaif-ambassador-program-18o.60). The measurement, an independent recount and the outline are done.
-- RULING (Zig, 12-23): no draft goes on the website before his yes, hidden or not. `/camp-publish` Step 2.5 has the new way.
-- pinki issue 41: no new feedback on 12-23; PR 42 is ready for Tue 12-29.
+- Twelve old tasks closed, two backlog jobs built, and channel posts will wake only the seats they name
+- RULING (Zig, walk 12-24 about 14:10 PT): the January 19 article is "My point, but no numbers". On aaif-ambassador-program-18o.61.
+- RULING (Zig, 12-24): every article comes with its social post; his words come first, agents carry them. The published AAIF articles are no source for his voice.
+- RULING (Zig, walk 12-24, "Yes, 9 runs"): the pinki upkeep is Part 1b of `/aaif-weekly`, with no timer of its own. Done.
+- Three unused skills became reference pages (`refs/brand/`, `refs/program/`, `refs/research-paper-pipeline.md`).
+- A page on how Steve Yegge works with agents is on the compendium: he writes, the agents check.
+- pinki issue 41: no new feedback on 12-24; PR 42 is ready for Tue 12-29.
 
 ## Friction
-- A path-limited commit put a file back that was meant to leave git → one-off (the lesson is in memory)
-- The worktree-remove guard reads any `rm` in a call that names a worktree as a removal → one-off (split the call)
-- A trial run of the board tool wrote the live board → dotfiles-puieu0
+- A builder run was called failed because of scratch files that it could not delete → one-off (looked at, removed)
+- A shell variable with a list is one word in zsh, so a test runner started with one wrong name → one-off (in the private note)
+- Each post on a shared channel woke every member → dotfiles-gm9p90
 
 ## Proposed practices — where each one landed (Step 2.6)
-- Previews go through the compendium → written into `/camp-publish` Step 2.5 and `refs/draft-review-surface.md`
-- Look in `submissions/_archive/*/SHELVED.md` before pitching a topic again → written into the seat's memory
+- Save the exact draft that Zig is sent, at the moment of sending → written into the seat's memory and the private note; orator's new voice guide has it too
+- A pinki release also goes to the test VM → written into `/pinki-steward` Step 5
 
 ## What's next
-- NEXT: aaif sends consul the landing ask for backlog job 15, promises (dotfiles-irboiz) BY 2026-12-24T22:30:00Z
-- When the train of Thu 12-24 lands: the live checks for the mail urgency and the close rule, in the order of the private note
-- When Zig's three answers for January 19 arrive (aaif-ambassador-program-18o.61): write the draft
+- NEXT: aaif closes its tasks of train D with evidence and runs the live checks BY 2026-12-25T02:00:00Z
+- The landing ask for backlog job 33 when its last suite is green (dotfiles-64cxsv)
+- The draft of the January 19 article and its post (aaif-ambassador-program-18o.60)
 
 ## Warnings / watch-outs
 - This repo is public. Names of private repos, machines and mail text stay in the private folder.
-- Print no number of the January article that is not in the recount.
+- The January article prints no size of Zig's setup and no count of our runs.
