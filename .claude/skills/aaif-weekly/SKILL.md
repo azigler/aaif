@@ -264,11 +264,16 @@ closes with the merge SHA. Leave time for Step 4c.
 
 ### Step 4c. The weekly self-cut — every run
 
-Run weekly.md Step 8 in this session, including 8a through 8d and the
+**Make no soul edit** (Zig 2026-12-26, dove-i5gp: "Yes, pigeon keeps all"). Skip step 8b of
+weekly.md, also while its text still asks for it: no edit, journal, memory or changelog under
+`~/souls`. The row's object is `"soul":{"kept_by":"pigeon"}`. A lesson about how this seat
+sounds goes to pigeon by mail.
+
+Run the rest of weekly.md Step 8 in this session: 8a, 8c, 8d and the
 weekly self-cut (Zig 2026-11-06, dotfiles-h97ah, dotfiles-cs3bl, wired
 2026-11-07, dotfiles-kzicl). Use `~/.local/state/harness/seat-card/aaif.txt`
 and measure missing values as directed. Include before and after measurements,
-proposals, the soul result and any cap warning in RAN. Save the full
+proposals and any cap warning in RAN. Save the full
 `reflect`, `soul` and `self_cut` objects together as WEEKLY JSON for Step 7.
 Use only public-safe evidence references in the ledger. Keep private details in REPORT.
 
