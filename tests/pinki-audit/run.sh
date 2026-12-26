@@ -273,6 +273,37 @@ check "global chronic flag threshold" "$CUSTOM" "s['scalars']['global_chronicall
 check "global stale flag threshold" "$CUSTOM" "s['scalars']['global_unresolvable']" 4
 check "global stale flag still excludes post-until amend" "$CUSTOM" "'g-after-amend' not in [r['id'] for r in s['global']['unresolvable']['rows']]" True
 
+# Old snapshots counted every non-watchdog amend. Only "later" has since joined.
+cat > "$TMP/old.json" <<'EOF'
+{"scalars":{"global_chronically_extended":6},
+ "global":{"chronically_extended":{"count":6,"rows":[
+   {"id":"earlier"},{"id":"same"},{"id":"below"},{"id":"mixed"},{"id":"four"},{"id":"relative"}]}}}
+EOF
+MOVES="$TMP/moves.json"
+group="s['global']['chronically_extended']"
+ids="[r['id'] for r in $group['rows']]"
+counts="[(r.get('moves_later'),r.get('moves_earlier'),r.get('moves_same')) for r in $group['rows']"
+python3 "$AUDIT" --ledger "$HERE/ledger-moves.jsonl" --now "$NOW" --prev "$TMP/old.json" --json "$MOVES" > "$TMP/moves.txt"
+check "three later" "$MOVES" "$counts if r['id']=='later']" "[(3, 0, 0)]"
+check "three earlier excluded" "$MOVES" "'earlier' not in $ids" True
+check "three same excluded" "$MOVES" "'same' not in $ids" True
+check "mixed below threshold excluded" "$MOVES" "'below' not in $ids" True
+check "mixed at threshold uses watchdog date" "$MOVES" "$counts if r['id']=='mixed']" "[(3, 1, 1)]"
+check "watchdog only in amend totals" "$MOVES" "[(r['amends_total'],r['amends_watchdog'],r.get('moves_later')) for r in $group['rows'] if r['id']=='mixed']" "[(6, 1, 3)]"
+check "sort by later then slip" "$MOVES" "$ids" "['four', 'mixed', 'later']"
+check "old rule keeps ids but drops count" "$MOVES" "($group['prev_count'],$group['new_since_prev'])" "(None, ['later'])"
+if grep -Eq '^global chronically_extended +now=3 +prev=n/a +new=later$' "$TMP/moves.txt" &&
+   grep -Eq '^global_chronically_extended +3 +n/a$' "$TMP/moves.txt"; then
+  ok "old rule hides prior count and delta"
+else
+  bad "old rule hides prior count and delta" "wrong comparison"
+fi
+python3 "$AUDIT" --ledger "$HERE/ledger-moves.jsonl" --now "$NOW" --chronic-amends 1 --json "$TMP/one.json" > /dev/null
+check "conditional needs two readable dates" "$TMP/one.json" "$counts if r['id']=='relative']" "[(1, 0, 4)]"
+check "two earlier, same and four hours later" "$TMP/one.json" "$counts if r['id']=='below']" "[(1, 2, 1)]"
+python3 "$AUDIT" --ledger "$HERE/ledger-moves.jsonl" --now "$NOW" --prev "$MOVES" --json "$TMP/repeat.json" > /dev/null
+check "same rule compares counts" "$TMP/repeat.json" "($group['prev_count'],$group['new_since_prev'])" "(3, [])"
+
 # missing ledger: exit 2 and names the path
 MOUT=$(python3 "$AUDIT" --ledger "$TMP/nope.jsonl" 2>&1)
 mrc=$?
