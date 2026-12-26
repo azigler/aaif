@@ -41,9 +41,10 @@ bash /home/ubuntu/.agents/agents/lib/bead-claim.sh touch "$CLAUDE_CODE_SESSION_I
 W=$(date +%G-W%V)
 mkdir -p .local/pinki-audit
 python3 bin/pinki-audit.py --json .local/pinki-audit/$W.json \
-  --prev "$(ls -1 .local/pinki-audit/*.json | grep -v "$W" | tail -1)"
+  --prev "$(ls -1t .local/pinki-audit/????-W*.json | grep -v "$W" | head -1)"
 ```
 
+The pattern leaves out `30d.json` from Step 2, which sorts last and is not a weekly snapshot.
 On the first run there is no earlier snapshot: leave `--prev` off. A missing ledger exits 2.
 That is a failure to report, never an empty week.
 

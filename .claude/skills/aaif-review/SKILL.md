@@ -123,6 +123,12 @@ The only variable type. Points track **how substantial + how "upstream"** the wo
   samples, tests), a policy-controlled sandbox runner with MCP and goose integration, and one
   broad merged own-repo PR. The working line: **several complete, separately usable parts** is
   40; one self-authored tool is still 25.
+  **2026-12-26 (10 more 40s, own repos):** upstream confirmation is no longer the gate for an
+  own repo. A merged PR that adds a complete new MCP surface with schemas, access checks and
+  tests on each transport is 40, and so is a set of working Agent Skills with a catalog and
+  checks. Two separate fixes on one card are 20 + 20 = 40. Still 25: a demo repo, an
+  integration kit, and generated reference docs with their tooling. Still lower: a catalog
+  entry in another project 15, one new docs section 10, registry metadata 5.
 - **50** — **observed (W44, n=7 of 196 `project_contribution` cards).** Two shapes: a
   maintainer's **release-scale** body of upstream work, one card per tagged release (the
   release notes attribute most of its merged PRs to the submitter, and the card cites the
@@ -130,7 +136,13 @@ The only variable type. Points track **how substantial + how "upstream"** the wo
   award for certification-exam development (n=1). The gate is the same as 40: upstream
   maintainer confirmation, but at **release scope** rather than one cross-cutting PR. Do not
   predict 50 for a single PR, however broad; predict 40 and treat 50 as upside only when
-  you authored most of a tagged release. **A release that bundles several distinct fixes
+  you authored most of a tagged release. **Exception (2026-12-26, n=3, all own-repo work,
+  each with a second merge review):** one body of work scored 50 when it was a COMPLETE
+  protocol implementation: a new MCP server with conformance notes, tests and a tutorial; a
+  Streamable HTTP transport for the new and the old protocol versions; an MCP App with a
+  fallback and tests. Predict 40 there and name 50 as likely only with tests for each protocol
+  path. 50 is also the reviewer's "ordinary range" for one card: a sum of 40 passed without
+  staff, a sum of 60 went to `needs-human-review`. **A release that bundles several distinct fixes
   is scored per fix instead (W47-W48, n=3):** staff hold it for human review (4-5 days),
   then credit each distinct unit. W47 gave four separate 20-point cards (80 in total); W48
   gave two releases ONE card each, with the total the sum of the units (235 for 13 units,
