@@ -61,8 +61,16 @@ and previous counts and up to 10 new ids per class, then `and N more`.
 - `lapsed`: the final outcome is lapsed, or an unsuperseded watchdog assessment marks it
   terminal-lapsed. Read `lapse_ts`, `lapse_source` (`resolve` or `watchdog`), and
   `later_outcome`. A watchdog-lapsed promise still counts as open and overdue in pinki.
-- `chronically_extended`: at least `--chronic-amends` non-watchdog amends (default 3).
-  Read `amends_total`, `amends_watchdog`, the shift in deadline, and whether it is open.
+- `chronically_extended` uses only `moves_later` for `--chronic-amends` (default 3).
+  Rows with more later moves come first. Compare each `until` with the one just
+  before it in ledger order. A watchdog amend sets the next date but counts only
+  in `amends_total` and `amends_watchdog`. Earlier dates count as `moves_earlier`.
+  Equal dates or an unreadable or missing date on either side count as `moves_same`.
+  For conditional promises and `--within`, use only recorded dates. A trigger
+  or relative clock alone adds no move.
+  Counts before 2026-12-26 included every non-watchdog amend.
+  When the `rule` differs or is missing from the prior snapshot, report `prev=n/a`
+  and no delta. Use the prior ids to find new entries. Ignore departures.
 - `unresolvable`: an owed promise is still open, is overdue by more than `--stale-hours`
   (default 72), and has no seat amend or non-watchdog assess after its current until.
   Watchdog nudge amends and terminal assessments do not count as seat action.

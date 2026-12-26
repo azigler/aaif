@@ -23,8 +23,8 @@ Global unresolvable means an owed, nonterminal promise is overdue by more than
 --stale-hours (default 72), with no amend or assess event after its current
 until by a seat or another non-watchdog observer. Watchdog nudges and terminal
 assessments do not count as action. A watchdog-lapsed promise still counts as
-open and overdue in pinki's existing fold. The chronic threshold counts only
-non-watchdog amends (--chronic-amends, default 3).
+open and overdue in pinki's existing fold. Only non-watchdog amends that move
+until later count toward --chronic-amends (default 3) and set the sort order.
 """
 
 import argparse
@@ -226,12 +226,21 @@ def global_lists(info, now, chronic_amends, stale_hours):
                 "lapse_ts": lapse_event.get("ts"), "lapse_source": source,
                 "later_outcome": later_outcome,
             })
-        watchdog_amends = sum(
-            (a.get("meta") or {}).get("writer") == WATCHDOG["amend_writer"]
-            for a in v["amends"]
-        )
-        non_watchdog_amends = len(v["amends"]) - watchdog_amends
-        if non_watchdog_amends >= chronic_amends:
+        previous = v["until"]
+        watchdog_amends = later = earlier = same = 0
+        for amend in v["amends"]:
+            current = parse_ts(amend.get("until"))
+            if (amend.get("meta") or {}).get("writer") == WATCHDOG["amend_writer"]:
+                watchdog_amends += 1
+            elif previous is None or current is None or current == previous:
+                same += 1
+            elif current > previous:
+                later += 1
+            else:
+                earlier += 1
+            # Every amend sets the next baseline, including watchdog nudges.
+            previous = current
+        if later >= chronic_amends:
             first_until = v["until"]
             slip_h = (
                 round((until - first_until).total_seconds() / 3600, 1)
@@ -240,6 +249,7 @@ def global_lists(info, now, chronic_amends, stale_hours):
             classes["chronically_extended"].append({
                 **base, "amends_total": len(v["amends"]),
                 "amends_watchdog": watchdog_amends,
+                "moves_later": later, "moves_earlier": earlier, "moves_same": same,
                 "slip_hours": slip_h,
                 "open_or_terminal": "open" if open_promise else "terminal",
             })
@@ -269,8 +279,7 @@ def global_lists(info, now, chronic_amends, stale_hours):
         r["id"],
     ))
     classes["chronically_extended"].sort(key=lambda r: (
-        -(r["amends_total"] - r["amends_watchdog"]),
-        -(r["slip_hours"] or 0), r["id"],
+        -r["moves_later"], -(r["slip_hours"] or 0), r["id"],
     ))
     classes["unresolvable"].sort(key=lambda r: (-r["overdue_hours"], r["id"]))
     classes["owed_to_zig"].sort(key=lambda r: (
@@ -293,6 +302,7 @@ def global_lists(info, now, chronic_amends, stale_hours):
                 outcome: sum(r["outcome_or_state"] == outcome for r in rows)
                 for outcome in OUTCOMES
             }
+    result["chronically_extended"]["rule"] = f"moves_later >= {chronic_amends}"
     return result
 
 
@@ -583,7 +593,10 @@ def render(snap, prev):
     for k, v in s.items():
         line = f"{k:<28}{v:>10}"
         if prev:
-            line += f"{fmt_delta(v, ps.get(k)):>10}"
+            prior = ps.get(k)
+            if k == "global_chronically_extended":
+                prior = snap["global"]["chronically_extended"].get("prev_count")
+            line += f"{fmt_delta(v, prior):>10}"
         w(line)
 
     def table(title, tbl):
@@ -687,7 +700,8 @@ def main(argv=None):
                     "keep undated rows and use the cut as the default clock")
     ap.add_argument("--now", help="ISO time; override the clock (tests)")
     ap.add_argument("--chronic-amends", type=int, default=3,
-                    help="minimum amend count for chronic list (default: 3)")
+                    help="minimum non-watchdog moves to a later deadline "
+                         "for the chronic list (default: 3)")
     ap.add_argument("--stale-hours", type=float, default=72,
                     help="minimum overdue hours for unresolvable list (default: 72)")
     ap.add_argument("--json", metavar="PATH", help="write the snapshot here")
@@ -743,7 +757,8 @@ def main(argv=None):
             previous_rows = previous.get("rows")
             if isinstance(previous_rows, list):
                 previous_ids = {old.get("id") for old in previous_rows}
-                group["prev_count"] = len(previous_rows)
+                same_rule = group.get("rule") == previous.get("rule")
+                group["prev_count"] = len(previous_rows) if same_rule else None
                 group["new_since_prev"] = [
                     r["id"] for r in group["rows"] if r["id"] not in previous_ids
                 ]
