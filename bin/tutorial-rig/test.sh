@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# test-all: slow (waits for low load and starts a browser)
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)

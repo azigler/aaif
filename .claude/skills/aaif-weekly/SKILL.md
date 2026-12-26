@@ -228,6 +228,9 @@ it files one, goes in Step 6's desk mail. If Part 1 failed, run radar's floor bl
 
 - Run the aaif index-vs-disk lint (`.claude/skills/housekeeping/SKILL.md`, the bash
   block). Fix drift on the spot, and record each fixed path for Step 7's commit.
+- Run `bash bin/test-all.sh --all` through one heavy slot. Copy the
+  `AAIF_TESTS_RESULT=` line to REPORT and Step 6's RAN section. File a task
+  the same day for each failed test. Report missing results as SKIPPED.
 - Dirty files from Step 0 are not this pass's. Do not commit them. List them in REPORT.
 - `git worktree list` and `git branch --merged main`: remove a merged worktree or branch
   that this seat created. Leave any other seat's work alone.
