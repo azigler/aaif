@@ -54,8 +54,8 @@ Do not post promise texts to a channel.
 Read the `global` lists in the snapshot before you inspect one seat. Each row names an id,
 the declaring seat, the recipient, and an outcome or state. Each class has a count in
 `scalars` and counts by seat. The lists and counts are cumulative. With `--prev`, each
-class also shows `prev_count` and `new_since_prev` ids. The text render gives the current
-count, previous count, and new ids. On the first run, the new ids are unknown.
+class also shows `prev_count` and all `new_since_prev` ids. The text shows the current
+and previous counts and up to 10 new ids per class, then `and N more`.
 
 - `lapsed`: the final outcome is lapsed, or an unsuperseded watchdog assessment marks it
   terminal-lapsed. Read `lapse_ts`, `lapse_source` (`resolve` or `watchdog`), and
@@ -68,7 +68,7 @@ count, previous count, and new ids. On the first run, the new ids are unknown.
 - `owed_to_zig`: the recipient is `human:zig` or `zig`, without case sensitivity. Read
   the open and resolved counts by outcome. An open row has overdue hours.
 
-Feed open rows and ids new since `--prev` into Step 3 triage. A core defect becomes an
+Use the `triage` table in the text or JSON for Step 3. A core defect becomes an
 issue and bead. A wrapper defect goes to consul. A usage pattern goes in the note.
 Route a seat-specific pattern to that seat in Step 2. In the one desk mail, put only
 `owed_to_zig` ids that are overdue (`overdue_hours > 0`) or newly lapsed since `--prev`.
@@ -81,11 +81,17 @@ Then check repo state:
 - `git -C ~/pinki tag --sort=-v:refname | head -1`, against `pinki --version`. A gap means
   the installed binary is behind the latest tag.
 
-Reading a zero: the fixture proves that the code can report a positive count. It does
-not prove that a live zero is correct. For global classes, check a live positive control:
-the ledger cut at 2026-10-05 lists two unresolvable ids, and the full ledger lists 34
-lapsed ids as of 2026-11-15. If a count looks wrong, re-run `tests/pinki-audit/run.sh`
-and the live control before reporting a zero.
+Before reporting a surprising zero, run the fixture tests and a live positive control.
+These commands returned 2 unresolvable ids and 34 lapsed ids on the live ledger.
+
+```bash
+python3 bin/pinki-audit.py --cut 2026-10-05T00:00:00Z | grep '^global_unresolvable '
+python3 bin/pinki-audit.py --cut 2026-11-15T00:00:00Z | grep '^global_lapsed '
+```
+
+`--cut` drops every row whose `ts` is later than the cut, including later resolutions.
+It keeps rows at the cut and rows with a missing or unreadable `ts`. The cut sets the
+clock unless you pass `--now`. On its own, `--now` changes only the clock.
 
 ## Step 1b — README + DOCS, every run
 
@@ -150,8 +156,14 @@ Keep pinki's questions and routing here.
 
 ## Step 3 — TRIAGE
 
-Each open global row, each id new since `--prev`, each reply, and each repo finding gets
-one disposition. Do not triage every cumulative row again.
+Give each seat and class pair in `triage` one disposition. Record its `count` of
+distinct ids. Name an id only if it needs its own action. Give each reply and each
+repo finding its own disposition.
+
+The table includes open ids and ids new to the class since `--prev`. An id can
+appear in both `open` and `new` but counts once in `count`. Skip satisfied
+`owed_to_zig` ids in triage. They stay in the cumulative lists. Without a prior
+class list, triage covers open ids only and `new` is unknown (`n/a` in text, `null` in JSON).
 
 - (a) A core pinki defect: write an issue draft, and file a bead under epic aaif-rsi.
 - (b) An estate wrapper or watchdog defect. Examples: `~/.agents/agents/lib/promise-gap.sh`

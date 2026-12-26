@@ -6,7 +6,7 @@ every week, so week-over-week deltas mean something. Stdlib only. It never
 writes the ledger; the only file it writes is the --json snapshot.
 
 Usage:
-  pinki-audit.py [--ledger PATH] [--since ISO] [--now ISO] [--json PATH]
+  pinki-audit.py [--ledger PATH] [--since ISO] [--cut ISO] [--now ISO] [--json PATH]
                  [--prev PATH] [--chronic-amends N] [--stale-hours N]
 
 Exit codes: 0 ok, 2 ledger missing or unreadable (never an empty result).
@@ -72,7 +72,7 @@ def med_minutes(deltas):
     return round(statistics.median(deltas), 1) if deltas else None
 
 
-def load_rows(path):
+def load_rows(path, cut=None):
     rows, bad = [], 0
     with open(path, encoding="utf-8") as fh:
         for line in fh:
@@ -85,6 +85,8 @@ def load_rows(path):
                 bad += 1
                 continue
             if isinstance(r, dict):
+                if cut is not None and (parse_ts(r.get("ts")) or cut) > cut:
+                    continue
                 rows.append(r)
             else:
                 bad += 1
@@ -531,6 +533,32 @@ def audit(rows, now, since, chronic_amends=3, stale_hours=72):
     }
 
 
+def triage_table(groups):
+    """Count each open or new id once per seat and class."""
+    pairs = {}
+    for name, group in groups.items():
+        new_ids = group.get("new_since_prev")
+        new = set(new_ids or [])
+        for row in group["rows"]:
+            state = row["outcome_or_state"]
+            if name == "owed_to_zig" and state == "satisfied":
+                continue
+            is_open = state in ("owed", "conditional")
+            is_new = row["id"] in new
+            if not (is_open or is_new):
+                continue
+            seat = row["by"]
+            counts = pairs.setdefault((seat, name), {
+                "seat": seat, "class": name, "count": 0, "open": 0,
+                "new": None if new_ids is None else 0,
+            })
+            counts["count"] += 1
+            counts["open"] += is_open
+            if is_new:
+                counts["new"] += 1
+    return [pairs[key] for key in sorted(pairs)]
+
+
 def fmt_delta(cur, prev):
     if prev is None or not isinstance(prev, (int, float)):
         return "n/a"
@@ -548,7 +576,7 @@ def render(snap, prev):
     w(f"pinki audit  ledger={snap['ledger']}  generated={snap['generated_at']}")
     w(
         f"window: since={snap['window']['since'] or 'all rows'}  now={snap['window']['now']}"
-        f"  (bad ledger lines: {snap['bad_lines']})"
+        f"  cut={snap['window']['cut'] or 'none'}  (bad ledger lines: {snap['bad_lines']})"
     )
     w("")
     w(f"{'metric':<28}{'value':>10}" + (f"{'delta':>10}" if prev else ""))
@@ -572,15 +600,24 @@ def render(snap, prev):
 
     table("by writer (meta.writer)", snap["by_writer"])
     table("by seat (by)", snap["by_seat"])
+    w("")
+    w("triage by seat and class")
+    w(f"  {'seat':<20} {'class':<22} {'count':>6} {'open':>6} {'new':>6}")
+    for row in snap["triage"]:
+        new = row["new"] if row["new"] is not None else "n/a"
+        w(f"  {row['seat']:<20} {row['class']:<22} "
+          f"{row['count']:>6} {row['open']:>6} {new:>6}")
     for name, group in snap["global"].items():
         rows = group["rows"]
         w("")
         if prev:
             prior = group.get("prev_count")
             new_ids = group.get("new_since_prev")
-            new_text = ",".join(new_ids) if new_ids else (
+            new_text = ",".join(new_ids[:10]) if new_ids else (
                 "none" if new_ids == [] else "n/a"
             )
+            if new_ids and len(new_ids) > 10:
+                new_text += f" and {len(new_ids) - 10} more"
             w(f"global {name}  now={len(rows)}  "
               f"prev={prior if prior is not None else 'n/a'}  new={new_text}")
         else:
@@ -617,7 +654,8 @@ def render(snap, prev):
         w("")
         w(title)
         for o in items:
-            w(f"  {o['age_h']:>7}h  {o['id']}  {o['by']:<10}")
+            age = f"{o['age_h']}h" if o["age_h"] is not None else "n/a"
+            w(f"  {age:>8}  {o['id']}  {o['by']:<10}")
         if not items:
             w("  (none)")
 
@@ -645,6 +683,8 @@ def main(argv=None):
     ap.add_argument(
         "--since", help="ISO time; only promises declared at or after it"
     )
+    ap.add_argument("--cut", help="ignore rows with ts after this ISO time; "
+                    "keep undated rows and use the cut as the default clock")
     ap.add_argument("--now", help="ISO time; override the clock (tests)")
     ap.add_argument("--chronic-amends", type=int, default=3,
                     help="minimum amend count for chronic list (default: 3)")
@@ -662,13 +702,14 @@ def main(argv=None):
     if not os.path.isfile(a.ledger):
         print(f"pinki-audit: ledger not found: {a.ledger}", file=sys.stderr)
         return 2
-    now = parse_ts(a.now) if a.now else datetime.now(UTC)
+    cut = parse_ts(a.cut)
+    now = parse_ts(a.now) if a.now else (cut or datetime.now(UTC))
     since = parse_ts(a.since) if a.since else None
-    if now is None or (a.since and since is None):
-        print("pinki-audit: --now/--since must be ISO-8601", file=sys.stderr)
+    if now is None or (a.since and since is None) or (a.cut is not None and cut is None):
+        print("pinki-audit: --now/--since/--cut must be ISO-8601", file=sys.stderr)
         return 2
     try:
-        rows, bad = load_rows(a.ledger)
+        rows, bad = load_rows(a.ledger, cut)
     except OSError as e:
         print(
             f"pinki-audit: cannot read ledger {a.ledger}: {e}", file=sys.stderr
@@ -690,7 +731,8 @@ def main(argv=None):
     snap = {
         "generated_at": iso(now),
         "ledger": a.ledger,
-        "window": {"since": iso(since) if since else None, "now": iso(now)},
+        "window": {"since": iso(since) if since else None,
+                   "cut": iso(cut) if cut else None, "now": iso(now)},
         "bad_lines": bad,
     }
     snap.update(audit(rows, now, since, a.chronic_amends, a.stale_hours))
@@ -699,14 +741,15 @@ def main(argv=None):
         for name, group in snap["global"].items():
             previous = previous_global.get(name, {})
             previous_rows = previous.get("rows")
-            group["prev_count"] = (
-                len(previous_rows) if isinstance(previous_rows, list) else None
-            )
-            group["new_since_prev"] = (
-                [r["id"] for r in group["rows"]
-                 if r["id"] not in {old.get("id") for old in previous_rows}]
-                if isinstance(previous_rows, list) else None
-            )
+            if isinstance(previous_rows, list):
+                previous_ids = {old.get("id") for old in previous_rows}
+                group["prev_count"] = len(previous_rows)
+                group["new_since_prev"] = [
+                    r["id"] for r in group["rows"] if r["id"] not in previous_ids
+                ]
+            else:
+                group["prev_count"] = group["new_since_prev"] = None
+    snap["triage"] = triage_table(snap["global"])
     print(render(snap, prev))
     if a.json:
         with open(a.json, "w", encoding="utf-8") as fh:
