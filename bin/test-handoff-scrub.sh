@@ -21,7 +21,7 @@ git config user.name t
 mkdir -p bin/hooks refs
 cp "$here/handoff-scrub-check.py" bin/
 cp "$here/install-hooks.sh" bin/
-cp "$here/hooks/pre-commit" bin/hooks/
+cp "$here/hooks/pre-commit" "$here/hooks/pre-push" bin/hooks/
 bash bin/install-hooks.sh
 
 # Build the markers at run time.

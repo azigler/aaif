@@ -44,22 +44,23 @@ this useful to a developer"). `br update <id> --status=in_progress`.
 Ground it in `refs/projects/<project>.md`. **Re-verify current facts** against
 the live repos — they move fast; the briefs carry accuracy flags. Fold anything
 new back into refs (the archive is a deliverable). For a heavier dig, dispatch a
-read-only research agent or use `/explore`/`/research`.
+read-only research agent or use `/research`.
 
 ### 3. Build
 Run `bin/submission-init <YYYY-MM> <slug> [--title "<title>"]` to create
 `submissions/<YYYY-MM>-<slug>/`, then produce the artifact:
-- **written** (blog / tutorial / thread) → draft, then `/zig-voice` for Andrew's
-  voice. Keep AAIF framing vendor-neutral (LinearB tie = one closing link).
-  Long-form drafts start from the "Long-form rules" in
-  `refs/program/voice-and-posting-examples.md` (Zig, 2026-10-17), and two models grade them
-  cold before they reach Zig.
+- **Written work.** Start with Zig's words. Draft each article with its social
+  post (Zig, 2026-12-24). Use `/zig-voice` and `/amplify`. Keep AAIF vendor-neutral
+  with at most one closing LinearB link. Follow the "Long-form rules" in
+  `refs/program/voice-and-posting-examples.md` (Zig, 2026-10-17). Get two
+  independent model grades on long drafts. Pigeon reads all outside text,
+  including both drafts, before Zig reviews it.
 - **talk / conference** → `/cfp` (proposal) then `/talk` (deck + script). Target
   AGNTCon / MCPCon.
 - **code / recipe / skill PR** → build + test it. For `public-agents`, author in
   the **Agent Skills `SKILL.md` format** (this file is an example) — copy-adapt
   from Andrew's existing skills. For goose, recipes are YAML.
-- **video / livestream** → script + record; publish to a public URL.
+- **video / livestream** → script and record. Hold publication for Step 5.
 - any **web/UI** deliverable → `/impeccable`.
 
 ### 4. Verify — the anti-slop gate (NON-NEGOTIABLE)
@@ -77,29 +78,26 @@ Run `bin/submission-init <YYYY-MM> <slug> [--title "<title>"]` to create
   the final check. **Andrew signs off.** If it can't pass, it isn't done.
 
 ### 5. Publish
-Push the public artifact and capture its URL (blog post, GitHub PR, YouTube,
-talk page, slide deck, tutorial repo…). Pieces that ship on **andrewzigler.com** go
-through **`/camp-publish`** (lexicon frontmatter + MDX body transform → build-validate →
-land in the camp vault before the daily 8pm-PT build).
+Get Zig's explicit approval for this piece before any publication or AAIF
+action. For andrewzigler.com, prepare the article and post with `/camp-publish`.
+az3 owns the preview, final build and publication. Keep drafts off the site
+and out of the vault, even hidden (Zig, 2026-12-23). Record the live URL.
 
 ### 6. Submit
-⛔ **GATE — never open the submission issue without alerting Zig and reviewing it
-together first** (hard rule: no accidental spam of AAIF, no premature spotlight;
-never assume prior approval carries over). Only after his explicit go-ahead:
-open an issue in the **AAIF Ambassador submissions repository** with the
-"Ambassador Contribution Submission" template: handle `azigler` · contribution
-URL · related AAIF project(s) · notes (context for the review agent — *"help the
-agent help you"*). Use **`/aaif-review`** to draft the exact issue body — it fills
-the template and stops here at the gate. **Submit early in the month** — monthly leaderboards aren't
-recalculated for late entries. Respond in-thread if the review agent asks for
-more info.
+Use `/aaif-review` to draft the "Ambassador Contribution Submission" issue.
+Include `azigler`, the URL, related AAIF projects and review notes. Have
+pigeon read it first. **Stop and review it with Zig.** Only his explicit
+yes to this submission permits opening the issue in the AAIF Ambassador
+submissions repository. Each AAIF post, comment or follow-up needs its own
+review and yes. Answer requests for details in the issue after that approval.
+Submit early because late entries do not update prior months.
 
 ### 7. Log
 Add a row to `SUBMISSIONS.md` (title, format, project, URL, status), AND the same
 contribution as one line in `SUBMISSIONS.jsonl` (`shipped` = the public publish date,
 YYYY-MM-DD; update `status`/`approved`/`points` when AAIF scores it). The JSONL is the
-machine ledger: the estate's presence pillar reads its latest `shipped` (desk
-2026-11-23, dotfiles-eoxfr). `bash tests/submissions-ledger/run.sh` checks the two agree. **Also note it
+machine ledger (desk 2026-11-23, dotfiles-eoxfr). Run
+`bash tests/submissions-ledger/run.sh` to check URLs and totals. **Also note it
 on the `cadence:` bead** (`aaif-ambassador-program-18o.4`), which the weekly
 `/aaif-weekly` pass reads for the monthly floor. The Asana recurring task is retired
 (Zig 2026-10-16, sep26-rkw); its history stays in the Asana archive.
@@ -107,17 +105,9 @@ Capture the scorecard/points when AAIF approves. Close the bead (`/commit` with
 the bead trailer; one bead = one commit). Update running totals.
 
 ### 8. Amplify
-Fire **`/amplify`** (`.claude/skills/amplify/`): it drafts the announcement in
-`/zig-voice`, applies the tag/badge rules (`refs/program/brand-and-social.md`: tag
-**@AgenticAIFdn**, use **#AAIFAmbassador**, post the badge), records it in the
-submission's **`AMPLIFY.md`** (convention +  template:
-`.claude/skills/submission/reference/AMPLIFY-template.md`), and answers *"does this
-stand alone as its own 5-pt pulse contribution?"* (the verdict defaults to NO: a
-thread earns its own 5 pts only when it carries a self-contained technical payload; a
-promo-only post is rejected, not scored) — then **STOPS**. A useful
-developer-value thread that stands alone earns its own row in the **pulse-contributions
-table** in `SUBMISSIONS.md` and its own gated submission. **Posting is Zig's, never
-automated** — the skill drafts; Zig posts and fills in the live URL + engagement.
+Use `/amplify` to finalize the post, the standalone verdict and `AMPLIFY.md`.
+Pigeon reads the final text first. Zig posts manually. Each standalone
+submission goes through Step 6 again.
 
 ## Done when
 

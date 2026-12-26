@@ -1,24 +1,20 @@
 #!/usr/bin/env bash
-# Install aaif's tracked git hooks into this clone's hooks dir (aaif-l0kl).
-# Copies bin/hooks/pre-commit to <git hooks dir>/pre-commit. It does NOT set
-# core.hooksPath (that would switch off every other hook). It refuses to overwrite a
-# pre-commit hook that is not ours; a stock *.sample is not a hook and is untouched.
-# Re-run after `git pull` to refresh the installed copy.
+# Refresh the shared hooks without replacing a different hook.
 set -eu
-
-src="$(cd "$(dirname "$0")" && pwd)/hooks/pre-commit"
-hooks_dir=$(git rev-parse --git-path hooks)   # shared across worktrees
-dest="$hooks_dir/pre-commit"
-marker="aaif-handoff-scrub-gate"
-
+src="$(cd "$(dirname "$0")" && pwd)/hooks"
+hooks_dir=$(git rev-parse --git-path hooks)
 mkdir -p "$hooks_dir"
-if [ -e "$dest" ] || [ -L "$dest" ]; then
-  if ! grep -q "$marker" "$dest" 2>/dev/null; then
-    echo "install-hooks: $dest exists and is not the aaif hook; not overwriting." >&2
-    echo "  Merge $src into it by hand, or move yours aside." >&2
+for hook in pre-commit pre-push; do
+  dest=$hooks_dir/$hook
+  marker=aaif-handoff-scrub-gate
+  if [[ $hook == pre-push ]]; then marker=aaif-test-all-warning; fi
+  if [[ -L $dest || ( -e $dest && ! -f $dest ) ]] ||
+     { [[ -e $dest ]] && ! grep -q "^# $marker\( \|$\)" "$dest"; }; then
+    echo "install-hooks: $dest is not our hook. Merge $src/$hook by hand." >&2
     exit 1
   fi
-fi
-cp "$src" "$dest"
-chmod +x "$dest"
-echo "install-hooks: installed $dest"
+done
+for hook in pre-commit pre-push; do
+  install -m 755 "$src/$hook" "$hooks_dir/$hook"
+  echo "install-hooks: installed $hooks_dir/$hook"
+done

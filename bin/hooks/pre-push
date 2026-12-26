@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# aaif-test-all-warning
+# Test the worktree on a main update. A warning never stops the push.
+while read -r _ sha remote old; do
+  [[ $remote == refs/heads/main && ! $sha =~ ^0+$ ]] || continue
+  if [[ ! $old =~ ^0+$ ]] && git diff --quiet --no-renames "$old" "$sha" -- . \
+      ':(exclude,glob)refs/session-handoff*.md' ':(exclude)refs/pulse-ledger.jsonl'; then
+    continue
+  fi
+  if [[ $(git rev-parse HEAD) != "$sha" ]]; then
+    echo "pre-push: WARNING: the worktree differs from the pushed commit" >&2
+  fi
+  # About 10 s here. It takes no place in a queue: a wait would hold the push.
+  if log=$(timeout -k 5s "${AAIF_PUSH_TEST_LIMIT:-60}" nice -n 19 bash bin/test-all.sh </dev/null 2>&1) &&
+      [[ ${log##*$'\n'} == AAIF_TESTS_RESULT=ok\ * ]]; then
+    echo "${log##*$'\n'}"
+  else
+    printf '%s\n' "$log" "pre-push: WARNING: tests did not pass. Push continues." >&2
+  fi
+done
+exit 0

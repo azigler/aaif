@@ -53,8 +53,8 @@ LOAD sqlite;   -- INSTALL sqlite; first time
 ATTACH '/tmp/reqsnap.db' AS gw (TYPE sqlite, READ_ONLY);
 ```
 
-When the DB isn't configured, audit has a text-access-log fallback (below); cost/trace/harden
-need the DB. Ground field/authz meanings in `~/explore/agentgateway/refs/capability-map.md`.
+Without the database, only audit works, via text access logs. Use the cookbook
+for field definitions and Component 4 for authorization policy.
 
 ---
 
@@ -250,5 +250,3 @@ policy and never applies it. Nothing in the loop changes a running gateway on it
 - **Query foundation:** `refs/gateway-request-log-cookbook.md` — the verified DuckDB-over-SQLite
   cookbook (schema, gotchas, snapshot patterns, per-metric queries) all four components compose
   from. Compose, don't duplicate; don't invent columns.
-- **Field / authz reference:** `~/explore/agentgateway/refs/capability-map.md`,
-  `~/explore/agentgateway/experiment/VERIFIED.md` (the identity-authz eval-order run).

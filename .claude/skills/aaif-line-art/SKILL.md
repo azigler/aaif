@@ -79,17 +79,16 @@ sans-serif fallbacks; monospace for header/column names; the brand type scale
 (refs/brand/aaif-brand-guidelines.md) for sizes. Worked example:
 `submissions/2026-08-gateway-ledger/images/diagram-ledger.svg`.
 
-⚠️ **Render-check with a real browser engine, not ImageMagick.** `convert` on
-this box silently drops stroke outlines and mangles paths on SVG (measured
-2026-08-16 — the same file was broken in `convert` output and pixel-perfect in
-Chrome). Use:
+Render the SVG in a real browser and look at the PNG before shipping. One render is small;
+run it here (pico has no Chrome, checked 2026-12-26):
 
 ```bash
-google-chrome --headless --disable-gpu --screenshot=out.png \
+nice -n 19 google-chrome --headless --disable-gpu --screenshot=out.png \
   --window-size=1200,700 --default-background-color=FFFFFFFF "file://$PWD/fig.svg"
 ```
 
-…and look at the PNG before shipping.
+Never use ImageMagick for this check: it dropped strokes and distorted paths on the same
+SVG that Chrome rendered correctly (2026-08-16).
 
 ## Boundaries
 

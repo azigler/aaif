@@ -12,8 +12,10 @@ is `~/pinki`. The whole estate writes promises to one shared ledger. This pass r
 ledger every week, finds defects and usage patterns, and keeps pinki healthy.
 
 WHEN: Part 1b of `/aaif-weekly`, Saturday. It has no timer of its own (Zig, 2026-12-24,
-"Yes, 9 runs", dotfiles-siewqe). THE CHECK AFTER A RELEASE: the seat that cut the release sets
-a one-shot CronCreate for the next day and runs Step 1 and the repo state again.
+"Yes, 9 runs", dotfiles-siewqe). The releasing seat schedules Step 1 and
+the repo check for the next day. Use `post.sh send` to that seat with
+`--not-before` in UTC and verify the scheduled receipt. This survives the
+weekly session (see `/offboard`, one-shot reminders).
 
 Rules:
 - Never use AskUserQuestion.
@@ -120,17 +122,19 @@ questions. For example: Which lapsed deadline was hard to resolve? Which amend f
 caused repeat work? Which stale promise lacked a clear next action?
 
 Check the subscription gap. `post.sh channel list` prints only a count, so read the names
-from the channel's `.subs` file. Compare them with the ROSTERED seats (keys under `seats:`
-in `~/.agents/agents/seats.yml`) that declared a promise in the last 30 days. Builder ids
+from the channel's `.subs` file. Compare them with the ROSTERED seats (keys under `seats`
+in the generated `~/.agents/agents/seats.json`) that declared a promise in the last 30 days. Builder ids
 and other unrostered `by` values do not count.
 
 ```bash
+set -e
 SUBS=~/.local/state/harness/post/channels/pinki-incorporation.subs
 python3 bin/pinki-audit.py --since "$(date -u -d '30 days ago' +%FT%TZ)" --json .local/pinki-audit/30d.json >/dev/null
 python3 - "$SUBS" <<'EOF'
-import json, re, sys, os
-subs = set(open(sys.argv[1]).read().split())
-roster = set(re.findall(r'^  ([a-z0-9-]+):$', open(os.path.expanduser('~/.agents/agents/seats.yml')).read().split('\nseats:\n', 1)[1], re.M))
+import json, sys
+from pathlib import Path
+subs = set(Path(sys.argv[1]).read_text().split())
+roster = set(json.loads((Path.home() / '.agents/agents/seats.json').read_text())['seats'])
 active = set(json.load(open('.local/pinki-audit/30d.json'))['by_seat'])
 print('GAP', sorted((roster & active) - subs))
 EOF
@@ -141,7 +145,7 @@ note. Do not join seats yourself. On 2026-11-15, the channel had 9 subscribers.
 
 Send direct mail to a seat only when its audit has a named finding. Include the ids and
 the action needed. Use `post.sh send <seat> --body-file F`. Keep promise texts out of mail.
-The shared `steward` skill (dotfiles-kuucv, lab drafts) owns the generic feedback loop.
+Use `/steward-loop` for the shared feedback procedure (dotfiles-kuucv).
 Keep pinki's questions and routing here.
 
 ## Step 3 — TRIAGE
@@ -175,15 +179,16 @@ PR open and merge privileges on pinki as its steward" and "AAIF has standing per
 open and merge into pinki as its steward"). Open and merge as steward, one PR at a time:
 merge-only (never rebase), read the CI result BEFORE the merge, merge at the reviewed head
 (`gh pr merge --merge --match-head-commit <sha>`), and confirm main's CI after. A
-different model reviews every change before its PR. Do not ask the desk for a PR yes/no.
+different model reviews every change before its PR. Pigeon reads outside text first.
+Do not ask the desk for a PR yes/no.
 Still to Zig, via ONE desk mail: a change to what pinki is, its scope, or its stance (for
 example its no-crypto rule, DESIGN.md §8 Q5). Releases are the loop's own call (Step 5).
 
 ## Step 5 — BUILD + RELEASE
 
-Fixes are built in worktrees. A different model reviews each fix before merge. The
-builder goes to tertiary (Codex) by default: `/drain-tap dispatch --pool tertiary`, with
-a `Bead:` line on the item. The review of that Codex output stays on Claude (Zig
+Build fixes in worktrees via `/dispatch`, pico first. Use `outlive` during the
+weekly. Include the `Bead:` line. A different model reviews each fix before
+merge. Review Codex output on Claude (Zig
 2026-10-11, #taps `taps-codex-drain-20261011`: keep secondary for orchestrator turns).
 
 The release is the loop's call, not the desk's (Zig 2026-10-11, recorded on aaif-rsi).
@@ -191,24 +196,27 @@ After the weekly work, if a change merged since the last tag, decide: cut it or 
 
 Cut a release only when ALL of these hold:
 - At least 1 merged change alters behavior the estate can see.
-- `cargo test` is green on `main`.
-- The estate suites pass with the release binary FIRST on PATH. Build `main` to a scratch
-  dir (`cargo build --release --locked`), put its dir first on `PATH`, and run EVERY estate
-  suite that touches pinki. Derive the list; never keep a fixed one:
+- On pico, `cargo test` must pass on committed `main` through a heavy slot.
+  Build that revision with `cargo build --release --locked` in a scratch tree.
+- Run every affected estate suite on pico, one heavy slot per suite.
+  Follow `/dispatch`. Put the candidate first on PATH inside the slot and check
+  which binary resolves. Derive the suite list each time:
   ```bash
   grep -rl --include='test-*.sh' -E '\bpinki\b|promise-gap\.sh|pinki-estate' \
     "$(readlink -f ~/.agents)/agents" | grep -v mutate
   ```
-  Run each suite on the installed binary too: a suite that is red on BOTH is a
-  pre-existing estate bug, not this release's. Hold new starts while load1 > 12. On
-  2026-10-12 the derived list had 47 suites (the gate used to run a fixed 4).
+  Rerun only candidate failures with the installed binary on the same
+  tree in a fresh slot. Compare the failing cases and errors. A matching
+  baseline failure needs its own task. Hold the release on new failures
+  or incomplete checks. Start the next one only when
+  `python3 ~/.agents/agents/bin/seat-self-pull-headroom.py --hands` exits 0.
 - If the release needs a wrapper change, that change is on demesne main and the live checkout
   has it, BEFORE the install. Measured on the v0.4.0 canary: a wrapper that came late turned
   three suites red (dotfiles-xcb08).
 
 A suite that is green on the installed binary and red on the release binary HOLDS the
 release. That is a contract break with the estate wrapper (owner: consul). Mail consul the
-failing test ids and the error line, and wait for the wrapper to adapt. Measured
+failing test ids and error line. Record the blocker and continue the pass. Measured
 2026-10-11: #16 (missing ledger is an error) turned at least 156 estate tests red in 3
 suites (promise-gap 60 then a crash, watchdog 80, molt-gap 16), because the
 wrapper reads a fresh ledger before its first write.

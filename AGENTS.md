@@ -5,9 +5,7 @@
 > work is scaffolded, tracked, and built **in the open** — the harness, the
 > research, and the portfolio of shipped contributions. The task list is private.
 >
-> Think of it as `coding-jams` but for ambassador work: a single home with its
-> own beads, refs, and Claude harness, geared to producing **a steady stream of
-> high-quality, high-engagement contributions on a monthly cadence.**
+> Run `bash bin/test-all.sh` for routine tests. Add `--all` for the browser test.
 
 ## The mission (the objective function)
 

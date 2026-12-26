@@ -1,6 +1,6 @@
 ---
 name: aaif-weekly
-description: aaif's weekly pass. Part 1 is the /aaif-radar scan of the submissions landscape, Part 1b the /pinki-steward upkeep of pinki. Part 2 closes the loop on aaif's own beads and repo (close done work with evidence, fold duplicates, release stale claims, re-rank, monthly-floor check, housekeeping lint). Ends every run with one four-part desk mail (ran, suggestions, questions for Zig, notes), a bead for every later action, and a refreshed window handoff. Fires from the Sat 15:00 PT timer (pulse-aaif-weekly), or by hand ("aaif weekly", "triage aaif").
+description: Run aaif's headless weekly pass on Saturday at 15:00 PT or on demand. Run radar, pinki upkeep, task triage, monthly floor, housekeeping, tests and reflection. Record a ledger row, one desk mail and the weekly handoff.
 ---
 
 # /aaif-weekly — the radar, then close the loop on aaif's own work
@@ -9,6 +9,10 @@ Bead `aaif-ub9x` is the spec of record. Zig's words (desk, 2026-10-14): a weekly
 the loop" pass that cleans up the work in this repo, and "Yeah aaif-radar should become
 aaif-weekly and have the triage/housekeeping step". `pulse-aaif-weekly` replaced the
 retired radar timer on 2026-10-15, on the same Sat 15:00 PT calendar.
+
+The scheduler runs `~/.agents/agents/scheduler/pulse-headless.sh` in its own session (dotfiles-q08qrf).
+`aaif-weekly` is an address. No window opens. Finish with the ledger row
+and one desk mail. Record pending decisions and continue without waiting.
 
 Goal: `br ready` stays a list Zig and this seat can trust, and the repo carries no drift.
 
@@ -32,8 +36,7 @@ text at demesne 1c31ea2d, `agents/skills/pulse/reference/weekly.md`) bind every 
 2. Broken work -> beads: every BROKEN, SKIPPED or SUGGESTION item that needs later action
    is a bead in aaif's store, its id quoted in the desk mail, and `beads_filed` on the
    ledger row (Step 6, Step 7).
-3. Handoff per window: the run ends by refreshing `refs/session-handoff--aaif-weekly.md`
-   (Step 8).
+3. Refresh `refs/session-handoff--aaif-weekly.md` at the weekly address (Step 8).
 4. Evidence + no read-only triage: bead triage runs in this write-capable session, never in
    a read-only Codex sandbox (hard rule 7).
 
@@ -51,7 +54,8 @@ population. Where this file and `/triage` differ, this file wins.
   roster: Part 1b covers it.
 - REPO = `/home/ubuntu/aaif`. Start every Bash call with `REPO=/home/ubuntu/aaif` and use
   `$REPO/...` paths. Shell state does not survive between calls.
-- W = `$(date +%G-W%V)`. Recompute it in every call that needs it.
+- W = `$(date +%F)`: the day, not the week. Two runs in one week shared a file, and the old
+  report passed the proof of the new run. Recompute it in every call that needs it.
 - LEDGER = `$REPO/refs/pulse-ledger.jsonl`, row `aaif-weekly`.
 - REPORT = `$REPO/.local/aaif-weekly/$W.md`. It is private and gitignored, because it can
   quote bead text that names private infra. Next week's run scores it.
@@ -60,7 +64,7 @@ population. Where this file and `/triage` differ, this file wins.
 ## Hard rules
 
 1. Timer lane: never AskUserQuestion. A decision only Zig can make goes in part 3 of
-   the ONE desk mail (Step 6), which every run sends, and the pass ends.
+   the ONE desk mail (Step 6), which every run sends. Do not wait for an answer.
 2. The AAIF hard rules in `CLAUDE.md` hold. This pass never opens, comments on or submits
    anything on an AAIF surface. It never names, ranks or compares other ambassadors in a
    bead, a comment, a commit or the ledger. Nothing from `.local/` goes into a tracked
@@ -106,7 +110,7 @@ population. Where this file and `/triage` differ, this file wins.
 # model calls are not unattributed. 18o.4 is the cadence bead this pass checks.
 bash /home/ubuntu/.agents/agents/lib/bead-claim.sh touch "$CLAUDE_CODE_SESSION_ID" \
   aaif-ambassador-program-18o.4 aaif-weekly-tick
-REPO=/home/ubuntu/aaif; W=$(date +%G-W%V); mkdir -p "$REPO/.local/aaif-weekly"; cd "$REPO" || exit 1
+REPO=/home/ubuntu/aaif; W=$(date +%F); mkdir -p "$REPO/.local/aaif-weekly"; cd "$REPO" || exit 1
 git status --short | tee "$REPO/.local/aaif-weekly/$W-dirty-before.txt"
 ```
 
@@ -115,27 +119,27 @@ stop the pass.
 
 Files listed there were dirty BEFORE this pass. They are not this pass's to commit.
 
-**The bead store is on the bd server since 2026-12-22.** The same `br` commands work, but
-`br count`, `br orphans`, `br epic` and `br sync` are refused (dotfiles-2nbrwd adds two of
-them back). The task list is private (Zig 2026-12-23, aaif-lgyr): never commit it, and never
-put a public export of it in the repo. `br` exit 75 means the server is down and nothing was written.
+The store moved to the bd server on 2026-12-22. The router supports
+`br count`, `br orphans` and `br epic close-eligible --dry-run` (dotfiles-2nbrwd).
+It refuses `br sync`. Exit 75 means unavailable. Report the failure and
+continue independent checks. Never commit or publish the private task
+list or an export (Zig 2026-12-23, aaif-lgyr).
 
 ## Part 1 — the radar
 
 Run `/aaif-radar` in full, in its autonomous mode: the scan, Output 1 (the private report
 in `.local/radar/`) and Output 2 (the closed `note` bead). Three overrides inside this pass:
 
-- **Skip radar's Output 3.** Do not write an `aaif-radar` ledger row. One fire writes ONE
-  row, and this pass's `aaif-weekly` row (Step 7) carries the radar result.
-- **No commits in Part 1.** Create and close radar's note bead (Output 2), but skip its
-  `git add && git commit` line. Any radar edit to `SUBMISSIONS.md` (its scorecard sync) is
-  also left for Step 7. Step 7 makes the one commit, after the leak check.
+- **Skip radar's Output 3.** Do not write an `aaif-radar` ledger row. The `aaif-weekly`
+  row (Step 7) carries the radar result.
+- **No commits in Part 1.** Create and close the note in the private store.
+  Leave scorecard changes to both submission ledgers for Step 7's commit.
 - **Notify goes through Step 6.** A notable radar finding that needs Zig's decision goes in
   the one desk mail, plus the P1 `human:` bead radar's Notify section shapes (a menu).
   News with no decision goes in the ledger note. This seat sends no push itself.
 
 If the radar fails (for example, the private repo is unreachable), record
-`radar: failed:<why>` in REPORT and go on to Part 2. Part 2 does not depend on Part 1.
+`radar: failed:<why>` in REPORT and continue with Part 1b and Part 2.
 The ledger row then says `"outcome":"partial"`, with the failure in its note.
 
 ## Part 1b — pinki
@@ -149,7 +153,7 @@ own. Read `.claude/skills/pinki-steward/SKILL.md` and run its Steps 0 to 6, with
   #pinki-incorporation stays.
 
 A failure here is `pinki: failed:<why>` in REPORT, and Part 2 goes on. When a release is due and
-the suites do not fit in the budget, file or update its bead and do it in the main window.
+the suites do not fit, record the release task and next owner. Continue the pass.
 
 ## Part 2 — close the loop
 
@@ -157,13 +161,17 @@ the suites do not fit in the budget, file or update its bead and do it in the ma
 
 ```bash
 REPO=/home/ubuntu/aaif; cd "$REPO" || exit 1
+set -eo pipefail
 br stats
-n() { br list --status "$1" --limit 0 --json | jq -e .total; }   # `br count` is refused on the server
-echo "before: open=$(n open) in_progress=$(n in_progress) ready=$(br ready --limit 0 --json | jq 'if type=="object" then .total else length end')"
+n() { br count --status "$1" --json | jq -e '.count | numbers'; }
+opened=$(n open)
+working=$(n in_progress)
+ready=$(br ready --limit 0 --json | jq -e 'arrays | length')
+echo "before: open=$opened in_progress=$working ready=$ready"
 ```
 
 Write the `before:` line into REPORT exactly as printed. Part 1's note bead is already in
-these counts. Read last week's REPORT, if one exists, for Step 7's score. Never treat it as current state.
+these counts. Read the newest older REPORT, if one exists, for Step 7's score. Never treat it as current state.
 
 ### Step 2. Walk the populations (the global `/triage`, Step 2)
 
@@ -190,14 +198,12 @@ week's first items. In this order:
 0. `br ready`: confirm each ready bead is still live and still ready.
 1. `br list --status in_progress`: a claim with no commit or comment in 7 days is a
    zombie. Release it to `open`, or comment why it is still live.
-2. `br orphans --json` (refused on the server until dotfiles-2nbrwd lands; until then grep
-   `git log` since the last run for each open bead id): read `latest_commit_message` first (`/triage`'s jq line). A
-   filing commit is a false positive: leave the bead alone.
+2. Run `br orphans --json` once per store. Exclude filing commits by
+   `latest_commit_message`. Verify the landing before closing any match.
 3. `br stale --days 14`: close (rule 3), fold, add an edge, or keep with a reason.
 4. `br blocked`: confirm each blocker is real and still open.
-5. `br epic close-eligible --dry-run` (same limit; until then list the open children from
-   `br list --json --limit 0`, field `.parent`): close only the epics that are truly done, one at a
-   time. The bare verb, without `--dry-run`, closes all of them.
+5. Run `br epic close-eligible --dry-run`. Check each candidate against its
+   goal and close verified epics individually. The router refuses bulk close.
 6. Duplicates: compare open titles within every title prefix (`br list --limit 0 --json | jq -r
    '.issues[].title'`, grouped by the text before the first colon). Fold only exact
    duplicates. Near-duplicates get a comment that links them.
@@ -228,14 +234,19 @@ it files one, goes in Step 6's desk mail. If Part 1 failed, run radar's floor bl
 
 - Run the aaif index-vs-disk lint (`.claude/skills/housekeeping/SKILL.md`, the bash
   block). Fix drift on the spot, and record each fixed path for Step 7's commit.
+- Run `nice -n 19 bash bin/test-all.sh --all` here, with no heavy slot: it takes about
+  25 s and its browser test needs this server. Give the call a 10 minute limit, because that
+  test first waits for a low load. Copy the `AAIF_TESTS_RESULT=` line to REPORT and the
+  desk mail's RAN section. File a task the same day for each `FAILED` test. A `TIMED OUT`
+  line or a missing result is SKIPPED, not red: name it in RAN.
 - Dirty files from Step 0 are not this pass's. Do not commit them. List them in REPORT.
 - `git worktree list` and `git branch --merged main`: remove a merged worktree or branch
   that this seat created. Leave any other seat's work alone.
 - `git ls-files .local | wc -l` must print 0. Nonzero is a leak: stop, and report it as
   `blocked:housekeeping:local-tracked`.
-- Any `refs/session-handoff--<window>.md` older than 14 days while beads moved: note it in REPORT.
-  aaif is per-window (`refs/.handoff-per-window`, aaif-1i4t): `--aaif` is the main seat's note,
-  `--aaif-weekly` is this window's. This window's `/offboard` writes only its own note.
+- Report handoffs older than 14 days while tasks moved. The headless run
+  owns only `refs/session-handoff--aaif-weekly.md` (aaif-1i4t,
+  `refs/.handoff-per-window`). Leave the main seat's note alone.
 - Units live: for each schedules row in aaif's roster entry,
   `systemctl --user is-enabled <unit>.timer` must print `enabled`, and `systemctl --user
   list-timers <unit>.timer` must show a NEXT time. A row with no live timer, or a live
@@ -243,44 +254,23 @@ it files one, goes in Step 6's desk mail. If Part 1 failed, run radar's floor bl
 
 ### Step 4b. Knock it out (the garden's dispositions)
 
-`/garden` is demesne's backlog engine and a model cannot invoke it. This pass borrows its
-dispositions for aaif's own store. Each bead still open after Step 2 that the pass looked
-at gets one: close, fold, interconnect (`br dep add`), groom (a sharper title or
-acceptance line), ask-zig (Step 6), keep, or build.
-
-A `build` bead has clear acceptance criteria and needs no decision from Zig. Dispatch at
-most 2 a run, and only while load1 (`cut -d' ' -f1 /proc/loadavg`) is 12 or less; above
-that, record the bead in REPORT as next week's build. Use the global `/drain-tap dispatch
---pool tertiary` with a `Bead:` line, and set the bead `in_progress` at dispatch so next
-week does not send it twice. No `.local/` text goes in the brief. A Claude agent reviews the result; aaif merges it on SHIP,
-in a later run or by hand. A builder never closes the bead: this seat closes it with the
-merge sha. Anything on an AAIF surface is never a `build`.
+Follow weekly.md Step 7g and Garden. Handle friction first and give each
+item a disposition. Count each state and the carry in RAN. Check headroom
+before each start. Claim eligible work once, at most two builds per run.
+Use `~/.agents/agents/bin/outlive` with `/dispatch`, pico first. Record
+the label and landing request on the task. Exclude AAIF actions and private
+material. A different model reviews the work. aaif lands on SHIP and
+closes with the merge SHA. Leave time for Step 4c.
 
 ### Step 4c. The weekly self-cut — every run
 
-Run `~/.agents/agents/skills/pulse/reference/weekly.md`, "The weekly self-cut", over
-aaif's OWN surfaces: its memory index, its `CLAUDE.md`, and its skill descriptions. Zig
-ruled it into each seat's weekly pulse on 2026-11-06 (`dotfiles-h97ah`, `dotfiles-cs3bl`).
-The desk wired it here on 2026-11-07 (`dotfiles-kzicl`).
-
-1. **Before.** Read the seat card: `cat ~/.local/state/harness/seat-card/aaif.txt`. If
-   it is missing or older than 48 h, measure by hand (weekly.md (a)), with
-   `MEM=/home/ubuntu/.claude/projects/-home-ubuntu-aaif/memory/MEMORY.md`.
-2. **Cut**, by the ladder: retire true duplicates
-   (`python3 ~/.agents/agents/doclint/memory-retirement.py scan --path "$MEM"`, with
-   evidence for each retirement), merge index lines for one subject only when nothing is
-   lost, and move `CLAUDE.md` detail into reference files with a pointer. A merge that
-   drops content is a PROPOSAL for the desk mail (Step 6). Never apply it, and never delete
-   a correct lesson. Memory files are not tracked; `CLAUDE.md` and reference moves go in
-   Step 7's commit by explicit path.
-3. **After.** Measure the same numbers again. Keep a `SELF_CUT` JSON object for Step 7:
-   `{"before":{...},"after":{...},"proposals":[...]}`, with the keys `mem_chars`,
-   `mem_lines`, `claude_md_lines`, `skill_desc_bytes`, `stale_mem_files`. A number you
-   could not measure is the string `"COULD-NOT-EVALUATE"`, never 0.
-4. Put the before and after numbers, and each proposal, in the RAN part of the desk mail.
-5. Run the weekly reflect (weekly.md, 8a-8d) in this window: the reads, one small soul edit
-   with `soul-lint.sh` before and after, and the `reflect` and `soul` objects on the ledger
-   row. Also list the open `friction` beads (weekly.md, 7g); each needs a state this run.
+Run weekly.md Step 8 in this session, including 8a through 8d and the
+weekly self-cut (Zig 2026-11-06, dotfiles-h97ah, dotfiles-cs3bl, wired
+2026-11-07, dotfiles-kzicl). Use `~/.local/state/harness/seat-card/aaif.txt`
+and measure missing values as directed. Include before and after measurements,
+proposals, the soul result and any cap warning in RAN. Save the full
+`reflect`, `soul` and `self_cut` objects together as WEEKLY JSON for Step 7.
+Use only public-safe evidence references in the ledger. Keep private details in REPORT.
 
 ### Step 5. Leak check before any commit
 
@@ -321,7 +311,7 @@ The body stays participant-free (no other ambassador named); radar specifics sta
 private report. Write the body to MAIL first, then send it with the dated ref:
 
 ```bash
-REPO=/home/ubuntu/aaif; W=$(date +%G-W%V); D=$(date +%F)
+REPO=/home/ubuntu/aaif; W=$(date +%F); D=$(date +%F)
 bash ~/.agents/agents/lib/post.sh send desk --from aaif --ref "aaif-weekly-$D" --body-file "$REPO/.local/aaif-weekly/$W-desk.md"
 ```
 
@@ -330,54 +320,58 @@ Believe only a `POST_SEND_RESULT=` line.
 ### Step 7. Report, ledger, commit
 
 - Score last week: each desk item, accepted, declined or not yet answered.
-- Snapshot (after): re-run Step 1's `echo "before: ..."` line with `after:` in place of
-  `before:`, and write it to REPORT.
+- Repeat the Step 1 snapshot with `after:` in place of `before:` and write it to REPORT.
 - REPORT also lists each action with its bead id and the evidence used, and the radar
   result from Part 1 and the pinki result from Part 1b.
-- Append ONE LEDGER row, built with `jq` so a quote in the note cannot break it:
+- Append one weekly row. In the same shell set NOTE (participant-free results),
+  OUTCOME (`done`, `quiet` or `partial`), BEADS_FILED (Step 6) and WEEKLY
+  (Step 4c). If the prompt alone carries PULSE_INJECTION_ID, copy it exactly.
 
   ```bash
-  REPO=/home/ubuntu/aaif; W=$(date +%G-W%V); cd "$REPO" || exit 1
-  NOTE="aaif-weekly $W — radar: <n new subs, trend; participant-free>; beads: open <a>-><b>, ready <c>-><d>; <n> closed, <n> folded, <n> released, <n> re-ranked; lint <clean|fixed>; <n> desk items"
-  OUTCOME=done   # or quiet, or partial (radar failed)
-  BEADS_FILED=<n>   # Step 6's count; 0 when no later action remains
-  SELF_CUT='<Step 4c object: {"before":{...},"after":{...},"proposals":[...]}>'
-  INJ=''      # the id of a PULSE_INJECTION_ID=<id> token in your prompt, copied exactly; no token: leave it empty
-  jq -nc --arg ts "$(date -u +%FT%TZ)" --arg w "$W" --arg note "$NOTE" --arg outcome "$OUTCOME" --argjson bf "$BEADS_FILED" --argjson sc "$SELF_CUT" --arg i "$INJ" \
-    '{ts:$ts,row:"aaif-weekly",outcome:$outcome,beads_filed:$bf,self_cut:$sc,proof:{kind:"cmd",cmd:("grep -q \"^before:\" .local/aaif-weekly/"+$w+".md && grep -q \"^after:\" .local/aaif-weekly/"+$w+".md")},note:$note} + (if $i == "" then {} else {injection_id:$i} end)' \
-    >> refs/pulse-ledger.jsonl
-  tail -1 refs/pulse-ledger.jsonl | jq -e . >/dev/null && echo "ledger row: valid JSON"
+  REPO=/home/ubuntu/aaif; W=$(date +%F); cd "$REPO" || exit 1
+  set -eo pipefail
+  file=".local/aaif-weekly/$W.md"
+  grep -q '^before:' "$file"
+  grep -q '^after:' "$file"
+  jq -nec --arg ts "$(date -u +%FT%TZ)" --arg file "$file" \
+    --arg note "${NOTE:?}" --arg outcome "${OUTCOME:?}" \
+    --argjson bf "${BEADS_FILED:?}" --argjson weekly "${WEEKLY:?}" \
+    --arg i "${PULSE_INJECTION_ID:-}" '
+      $weekly | {reflect,soul,self_cut}
+      | select([.reflect,.soul,.self_cut] | all(type=="object"))
+      | select(($bf|type)=="number" and $bf>=0 and $bf==($bf|floor))
+      | . + {ts:$ts,row:"aaif-weekly",outcome:$outcome,beads_filed:$bf,note:$note,
+             proof:{kind:"cmd",cmd:("grep -q ^before: "+$file+" && grep -q ^after: "+$file)}}
+      + (if $i=="" then {} else {injection_id:$i} end)' >> refs/pulse-ledger.jsonl
   ```
 
-  Replace every `<...>` in NOTE before you run it. A week with no actions and a quiet
-  radar logs `"outcome":"quiet"`. A failed radar logs `"outcome":"partial"`.
+  A quiet week logs `quiet`. A failed radar logs `partial`.
 - Run Step 5. Then commit by explicit path (never `.beads/`, see Step 0):
-  `refs/pulse-ledger.jsonl`, `SUBMISSIONS.md` if radar changed it,
-  the Step 4 lint-fix paths, and the Step 8 handoff note. Subject
+  `refs/pulse-ledger.jsonl`, both submission ledgers if radar changed them,
+  the Step 4 fixes and the Step 8 handoff (prepare it before committing). Subject
   `:broom: aaif-weekly <YYYY-Www>: <n> closed, <n> folded`, trailer `Bead: aaif-ub9x`.
   Push. On rejection: `git fetch origin && git merge --no-edit origin/main`, then push
   once more. Never stash.
 - Print `AAIF_WEEKLY_RESULT=...` after Step 8.
 
-### Step 8. The window handoff — the final step, every run
+### Step 8. Weekly handoff
 
-Refresh THIS window's note, `refs/session-handoff--aaif-weekly.md`, on every run,
-including a quiet one. A stale note must not pose as the next run's state. Resolve the path
-through the sanctioned helper, not by hand:
+Follow weekly.md, Final step, even on a quiet run. The scheduler supplies
+`HANDOFF_WINDOW=aaif-weekly`. Resolve the path before writing:
 
 ```bash
 REPO=/home/ubuntu/aaif; cd "$REPO" || exit 1
-. ~/.agents/agents/lib/handoff-path.sh; handoff_path .   # must print ./refs/session-handoff--aaif-weekly.md
+. ~/.agents/agents/lib/handoff-path.sh || exit 1
+[[ ${HANDOFF_WINDOW:-} == aaif-weekly ]] || exit 1
+note=$(handoff_path .) || exit 1
+[[ $note == ./refs/session-handoff--aaif-weekly.md ]] || exit 1
+printf '%s\n' "$note"
 ```
 
-If it prints any other path, stop: the run is not in the `aaif-weekly` window, and it must
-not write the main seat's `--aaif` note. The note holds: the run outcome (the
-`AAIF_WEEKLY_RESULT` verdict), the next owner of each open item, the live beads this run
-touched or filed, and the desk mail ref (`aaif-weekly-<date>`). Keep the seat front matter
-(`handoff_stamp_seat`). A note that belongs to a dead window is deleted, and the commit
-names the note that carries its remaining work. Commit it with Step 7's commit (or a
-`:card_file_box:` follow-up by explicit path) and push. This is the run's `/offboard`
-handoff; arm the molt only per `/offboard` Step 4.
+On a mismatch, stop the handoff and report the error. Never write the
+main seat's note. Include the verdict, next owners, tasks touched and desk
+mail reference. Preserve the seat header with `handoff_stamp_seat`. Commit
+the note by explicit path with Step 7. End the session after the verdict.
 
 ## Budget
 
