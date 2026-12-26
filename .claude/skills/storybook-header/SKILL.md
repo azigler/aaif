@@ -179,11 +179,10 @@ Generation is **nano-banana 2** via the `/openrouter` skill's image helper:
 3. **PROPOSE the concept to Zig BEFORE generating.** Generation is cheap;
    alignment is what saves rounds. Pitch the metaphor(s) in words first — "ZIG-OO
    reads a ledger at the pasture gate" — get the nod, *then* spend credits.
-4. **Deliver a batch for phone review over the private mesh.** Serve the candidate
-   images from a small ad-hoc web gallery reachable on Zig's **private mesh
-   network**, so he can view and iterate from his phone. (Describe the technique
-   generically — a tiny local static server exposed only on the private mesh;
-   never hardcode any IP, hostname, or port in committed content.)
+4. **Give Zig a gallery he can review on his phone.** Use `/compendium` and its
+   `compendium add` command for the gallery folder. Open a `human:` task for
+   the pick and attach an Ask to that page with the task id. Send the reader
+   URL and question to the desk. Never start a gallery server.
 5. **After the pick: cut the final + host + emit frontmatter.** Render/crop a
    clean **2K** final for archival, cut the exact **1200×630** OG crop, host it via
    `/cdn` (stable public URL under `aaif/…`), and emit the `image:` frontmatter
@@ -196,8 +195,7 @@ Generation is **nano-banana 2** via the `/openrouter` skill's image helper:
 3. **Randomize the accents** — roll season / props / companion critter with
    `/randomize`; keep the locked style + ZIG-OO fixed. Record the provenance block.
 4. **Generate the batch** at `16:9 / 1K` with `--ref <anchor>`, stating the cost.
-5. **Review over the mesh** — serve the batch to a phone-viewable private-mesh
-   gallery; Zig picks / iterates. *(Hard Rule 4.)*
+5. **Review** the compendium gallery under Hard Rule 4. Zig picks or asks for changes.
 6. **Finalize the pick** — deterministic PIL crop to kill any border *(Hard Rule
    1)*, cut a clean **2K** master + the exact **1200×630** OG crop.
 7. **Host + emit** — `/cdn up` the OG crop to a stable public URL; output the

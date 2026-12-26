@@ -1,6 +1,6 @@
 ---
 name: aaif-radar
-description: Weekly read-only scan of the AAIF ambassadors submissions repo — what's being submitted + scored, where the topic bloat / over-rotation is, which lanes are under-served (our opportunities), and whether the automated reviewer's grading still matches our documented model. Emits a PRIVATE full report to .local/radar/ and a participant-FREE closed `note` bead to preserve learnings, and notifies only when something is notable. Read-only; never posts to any AAIF surface. Pairs with /aaif-review (which scores OUR piece). Runs weekly as Part 1 of /aaif-weekly (the pulse-aaif-weekly timer, Sat 15:00 PT), or on demand ("scan the landscape", "what's the submission trend", "is Angie's scoring still in sync").
+description: Scan AAIF submissions and scores for trends, opportunities and grading changes. Write a private report and a participant-free note. Run as Part 1 of /aaif-weekly or on demand. Never post to AAIF.
 ---
 
 # /aaif-radar — the AAIF submissions-landscape radar
@@ -29,24 +29,19 @@ zero "better than X". If a learning can't be stated without naming a peer, it st
 
 ## Modes
 
-- **Interactive** (Zig types `/aaif-radar`): may surface highlights via AskUserQuestion.
-- **Autonomous** (timer-fired as Part 1 of `/aaif-weekly`, unit `pulse-aaif-weekly`, which
-  replaced the retired radar timer on 2026-10-15, aaif-ub9x): **never blocks.** Writes the report +
-  the note bead, files a P1 `human:` bead + push **only if notable**, then ends. (Inside
-  `/aaif-weekly` there is no push: that pass's one desk mail carries it, and it makes the commit.) (Global rule:
-  scheduled runs never escalate to AskUserQuestion.)
+- **Interactive.** Show highlights. Route decisions through the desk.
+- **Autonomous.** Follow `/aaif-weekly` Part 1 for reporting, commits and
+  notification (aaif-ub9x, 2026-10-15). Continue without waiting for a reply.
 
 Detect autonomous mode the usual way (a `/pulse`-style injected tick / no interactive
 follow-up expected); default to the autonomous contract if unsure.
 
-## The scan (all queries verified against the live private repo)
+## The scan
 
 Prereq: `gh` authed as `azigler` with read access to the private `aaif/ambassadors` repo.
 
 ### 1. Snapshot the submissions (issues)
 ```bash
-# Faster for the scorecards: one `git clone --depth 1` into a scratch dir (about 1 s), then read
-# the JSON files on disk. Do not fetch them one by one through the API.
 gh api --paginate 'repos/aaif/ambassadors/issues?state=all&per_page=100' \
   --jq '.[] | select(.pull_request==null) | select(.title|startswith("[Submission]")) |
         {n:.number, state:.state,
@@ -57,25 +52,39 @@ Statuses in play: `needs-agent-review` (submitted, unscored) · `needs-info` ·
 `scorecard-pr-opened` (scored, PR open) · `approved` · `rejected`.
 
 ### 2. Snapshot the scorecards (the source of truth for points)
+
+Set SOURCE to the owner/repo in the prerequisite. Read the local files
+once. Keep the output in the scratch directory and discard it on error.
+
 ```bash
-# list this month + last month's scorecards
-for M in 2026/06 2026/07; do
-  gh api "repos/aaif/ambassadors/contents/scorecards/$M" --jq '.[].path' 2>/dev/null
-done
-# fetch one scorecard JSON (base64-decode the contents API)
-gh api "repos/aaif/ambassadors/contents/<path>" --jq '.content' | base64 -d
+D=$(mktemp -d) || exit 1
+gh repo clone "${SOURCE:?set SOURCE to the repo above}" "$D" -- --depth 1 || exit 1
+python3 - "$D/scorecards" >"$D/cards.jsonl" <<'PYTHON'
+import datetime, json, sys
+from pathlib import Path
+
+first = datetime.date.today().replace(day=1)
+months = {day.strftime('%Y/%m') for day in (first, first - datetime.timedelta(days=1))}
+cards = sorted(Path(sys.argv[1]).glob('*/*/*.json'))
+if not cards:
+    sys.exit('No scorecards found. Check access and layout.')
+for path in cards:
+    month = path.parent.relative_to(sys.argv[1]).as_posix()
+    card = json.loads(path.read_text())
+    own = card['ambassador']['github'].lower() == 'azigler'
+    print(json.dumps(dict(recent=month in months, own=own, card=card)))
+PYTHON
 ```
 Schema (v1.0) fields that matter: `contribution.detected_type`, `contribution.projects[]`,
 `scoring.base_points`, `scoring.total_points`, `review.confidence`,
 `review.human_review_required`, `dates.recognition_month`, `promotion.promotable`.
-(For a batch tabulation, loop the paths and `base64 -d | jq` each — a small fleet of
-`gh api` calls; if the shell environment fights you, fetch paths first then decode.)
+Use the full set for calibration, `recent` for this month and last, and
+all `own` cards for Step 2.5, including older months.
 
 ### 2.5. Our OWN issues + scorecards (the W38 blind spot)
 ```bash
 gh api --paginate 'repos/aaif/ambassadors/issues?state=all&creator=azigler&per_page=100' \
   --jq '.[] | select(.pull_request==null) | "\(.number) \(.state) \([.labels[].name]|map(select(startswith("status:")))|join(",")) \(.title)"'
-grep -i azigler <scorecard-path-list>   # then decode each and read type / base / recognition_month
 ```
 Diff every azigler card against `SUBMISSIONS.md` and the open `submission:` beads. The scorecard
 *count* delta cannot see a card that landed before the previous baseline — W38 found our #703
@@ -103,9 +112,8 @@ gh api --paginate "repos/aaif/ambassadors/issues?state=all&creator=azigler&per_p
   Asking again for a decision he has already made is exactly the forced pick he declined.
 - **0 and day-of-month ≥ 8, not ruled** → **notable**: file the P1 `human:` bead (MENU shape below:
   the two or three most-ready `submission:` beads with predicted type/points, plus *none-for-now*)
-  and push. A month is lost once it closes, so an UNRULED empty floor is always a decision. When
-  he answers "none" or "don't force it", record the ruling as a `-t decision` bead labelled
-  `floor-ruled-<YYYY-MM>` so the next run takes the branch above.
+  and route it through the desk. Continue the pass. If he answers "none" or "don't force it",
+  record his ruling on that menu task and label it `floor-ruled-<YYYY-MM>`.
 Record `floor: {month, count, issue}` in `state.json`.
 
 ### 3. Delta vs last run (the ledger makes it a *radar*, not a snapshot)
@@ -171,22 +179,28 @@ only the model, never the people.
 ### Output 3 — a `pulse-ledger` row (radar is a pulse loop; every run leaves a ledger)
 **Inside `/aaif-weekly` (the timer path), SKIP this output:** that pass writes ONE
 `aaif-weekly` row per fire and carries the radar result in its note. The block below is
-for a by-hand radar run only. A pulse loop MUST leave a
-ledger row the harness dashboard can read (no ledger-less ticks). Append ONE line to
-`/home/ubuntu/aaif/refs/pulse-ledger.jsonl` with `"row":"aaif-radar"`. **Participant-free**
-(this file is committed + read cross-machine — same rule as the bead: model only, never people):
+for a manual run only.
+
+For a change, run both proof checks from the aaif root before recording
+`done` (explore-len0). The commit hook only checks handoffs. For no change
+use `quiet` without proof. Set NOTE to a participant-free summary.
+
 ```bash
-TS=$(date -u +%FT%TZ)
-printf '%s\n' "{\"ts\":\"$TS\",\"row\":\"aaif-radar\",\"outcome\":\"done\",\"proof\":{\"kind\":\"cmd\",\"cmd\":\"grep -q '^# AAIF submissions radar' .local/radar/<YYYY-Www>.md && grep -q '## State updated' .local/radar/<YYYY-Www>.md\"},\"note\":\"radar <YYYY-Www> — <N new subs, trend deltas; participant-free>\"}" \
-  >> /home/ubuntu/aaif/refs/pulse-ledger.jsonl
-git -C /home/ubuntu/aaif add refs/pulse-ledger.jsonl && git -C /home/ubuntu/aaif commit -m ":card_file_box: pulse: aaif-radar <YYYY-Www> ledger row"
+W=$(date +%G-W%V)
+report=.local/radar/$W.md
+proof="grep -q '^# AAIF submissions radar' $report && grep -q '## State updated' $report"
+case ${OUTCOME:?set done or quiet} in
+  done) bash -c "$proof" || exit 1 ;;
+  quiet) ;;
+  *) exit 2 ;;
+esac
+jq -nc --arg ts "$(date -u +%FT%TZ)" --arg note "${NOTE:?}" \
+  --arg o "$OUTCOME" --arg p "$proof" \
+  '{ts:$ts,row:"aaif-radar",outcome:$o,note:$note}
+   + (if $o=="done" then {proof:{kind:"cmd",cmd:$p}} else {} end)' >> refs/pulse-ledger.jsonl
 ```
-Substitute every `<YYYY-Www>` with this run's week (e.g. `2026-W28`). The `kind:cmd`
-proof RE-RUNS at commit — it greps the radar report for two structural markers a stub
-lacks (bare `kind:artifact` file-exists is rejected fleet-wide as a stub-passable
-no-op; `explore-len0`). `.local/` is gitignored but the file is on disk, so the grep
-resolves from the aaif root. A run with nothing new still logs `"outcome":"quiet"` (no
-proof needed). First run creates the file.
+
+Commit the ledger by explicit path on a manual run.
 
 ## Notify (only when it matters)
 
@@ -198,11 +212,9 @@ with no follow-up question because it was shaped that way; a bead that only repo
 situation gets a conversation instead of a ruling. And every bead id the bead names carries
 its store-status tag (the live-state lint rule above).
 
-File a **P1 `human:` bead + push notification** (inside `/aaif-weekly`: the bead + its one
-desk mail, no push) if the week shows: a clear **new opportunity**
-in Zig's lane, meaningful **over-rotation** worth steering around, a **grading-model drift**
-(so `/aaif-review` predictions stay honest), or a **rejection pattern** worth avoiding.
-A quiet week = write the report + note bead, no notification.
+Only a decision needs a P1 `human:` menu and a desk request. Report
+opportunities, saturation, scoring drift and rejection patterns as news
+under `/aaif-weekly` Part 1. Never send a separate push.
 
 ## Calibration loop (keep /aaif-review honest)
 When grading drifts from `.local/research/aaif-review-system.md` (new type, changed base,

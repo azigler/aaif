@@ -60,24 +60,12 @@ never by underselling a piece that genuinely is the higher type.
 > disagrees with its `scoring.base_points` field (observed on the one adjusted record),
 > **trust the field** — the prose goes stale across a re-base.
 
-> **W40 update: every type in the table is now observed.** `community_help` scored for the
-> first time (n=1 at 10, of 559 cards). The history below records the pre-W40 state.
->
-> Firmness note: every type in the table above is now grounded in observed scorecards
-> **except `community_help`** — `workshop` (35) and `livestream` (25) were both confirmed on
-> first observation in W32, at exactly their program-table values. `community_help` 5–15 has
-> **never been observed scored in 241 scorecards**; treat its rung as provisional and confirm
-> on first use. The `project_contribution` ladder was refined to 5 / 10 / 15 / 25 in the W28
-> scan (adding the `10` bug-report rung), to 5 / 10 / 15 / 20 / 25 in W30 (the `20`
-> fix/cleanup rung), and **again in W31 to 5 / 10 / 15 / 20 / 25 / 40** (the `40` rung now has
-> 3 observations, W32 — it is reachable, not a fluke). **W31 re-based `organizing_meetup`
-> 25 → 35 and `meetup_talk` 20 → 25**, and observed **`podcast_guest` = 20** on first sighting
-> (note the slug is `podcast_guest`, *not* `podcast` — an earlier version of this table had it
-> wrong). W32 re-tabulated the full corpus and **every rung above held** — no re-base.
-> **W33 re-tabulated all 301 and every rung held again** — `workshop` solidified (n=1 → 3),
-> the `project_contribution` 40-rung reached n=4, and its 20/25 rungs are the twin modes of
-> the whole program (33 and 32 observations). `community_help` is still **never observed**
-> (0 of 301). One new provisional cell: a single `meetup_talk` at **20** (see the table row).
+> All listed types have scored. For `community_help`, W40 saw 10 in one of
+> 559 cards and W48 confirmed 15. The 5-point rung remains unobserved.
+> First observations include `project_contribution` 10 (W28), 20 (W30) and
+> 40 (W31), `podcast_guest` 20 (W31), `workshop` 35 and `livestream` 25
+> (W32). W31 also saw `organizing_meetup` 35 and `meetup_talk` 25.
+> W33 saw a `meetup_talk` at 20. The table gives the current splits.
 
 > ✅ **Co-presenter full credit (W33, n=2 pairs).** Two ambassadors who co-present the
 > **same session** (same public session URL) each score the **full rung** — observed twice
@@ -399,7 +387,7 @@ Check the box(es) for the anchored project. Prefer **one canonical URL**.
 ## ⛔ Submit gate — never post without Zig
 
 **NEVER open the submission issue, comment, or any AAIF-facing action.** This skill
-produces the drafted issue body and the conformance verdict and **STOPS**. Zig reviews
+produces the draft and verdict, gets pigeon's read and **STOPS**. Zig reviews
 and sends it himself, every time (hard rule — see CLAUDE.md). Never assume prior
 approval carries to the next submission.
 

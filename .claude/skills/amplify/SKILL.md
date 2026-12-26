@@ -1,6 +1,6 @@
 ---
 name: amplify
-description: Draft the social announcement + community-help copy for a shipped AAIF contribution (pipeline step 8) in Andrew Zigler's voice, apply the AAIF tag/badge rules, record it in the submission's AMPLIFY.md, and answer "does this stand alone as its own 5-pt pulse contribution?" — then STOP. POSTING IS NEVER AUTOMATED; the skill drafts and hands off to Zig, who posts and fills in the live URL + engagement. Use at step 8 of /submission, or any time a thread / community-help interaction needs drafting or standalone-scoring.
+description: Draft a social post with an AAIF article or prepare community help. Apply tag and badge rules, assess standalone credit, and record the verdict in AMPLIFY.md. Get a pigeon read before Zig reviews. Zig posts manually. Use during drafting or at step 8 of /submission.
 metadata:
   author: Andrew Zigler
   organization: independent (AAIF Ambassador)
@@ -26,7 +26,7 @@ public surface without Zig* — amplification posts included.)
 
 ## When to fire
 
-- Step 8 of `/submission` — a piece just published and needs its announcement.
+- Draft the post with each article in `/submission` step 3. Finalize it in step 8.
 - Zig says "draft the announcement / thread / LinkedIn post for <piece>."
 - A community-help interaction (Discord/Slack/GitHub Discussions) is worth
   logging — draft the write-up + score whether it stands alone.
@@ -36,14 +36,14 @@ public surface without Zig* — amplification posts included.)
 - `refs/program/brand-and-social.md` — tags, handles, badge, post formats.
 - `refs/program/voice-and-posting-examples.md` — the canonical voice exemplars.
 - `/zig-voice` (global skill) — the full voice guide + anti-patterns.
-- The published piece's URL + its `submissions/<YYYY-MM>-<slug>/` folder.
+- The piece's URL (`TBD` before publication) and its `submissions/<YYYY-MM>-<slug>/` folder.
 - `.claude/skills/submission/reference/AMPLIFY-template.md` — the record format.
 
 ## The steps
 
 ### 1. Draft the copy (in Andrew's voice)
 
-Write the announcement in `/zig-voice`, matching the register in
+Start with Zig's own words. Write the announcement in `/zig-voice`, matching the register in
 `voice-and-posting-examples.md` (quirky wrapper, real payload — the silliness is
 the vehicle; underneath is a genuine teaching hook). Save the draft **in the
 submission folder** as `LINKEDIN-POST.md` (or `X-THREAD.md`, `COMMUNITY-HELP.md`,
@@ -67,17 +67,8 @@ Every post carries (from `brand-and-social.md`):
 
 > **Does this stand alone as its own 5-pt pulse contribution?**
 
-**Default to NO.** The 5 points on `social_thread` are for **developer value, not
-for posting** — and a post that promotes an event, release, or piece while
-carrying *"no technical explanation, practical guidance, or another
-developer-useful resource"* is **rejected outright, with no scorecard**:
-*"Social submissions need more than event promotion or general amplification to
-qualify."* That is exactly the shape of the default announcement thread ("I
-published X, here's the link, @AgenticAIFdn #AAIFAmbassador"), so submitting one
-is not a zero-value move — **it's a rejection on the record.** The rule lives in
-`/aaif-review`'s rejection-risk section under **"Amplification without
-substance"**; read it there and don't restate it elsewhere, so the two skills
-can't drift.
+**Default to NO.** Apply the rejection rule in `/aaif-review` under
+**Amplification without substance**.
 
 The bar, stated positively: **a reader who never clicks through still learned a
 technical thing.** Score it:
@@ -85,7 +76,7 @@ technical thing.** Score it:
 - **NO (the default)** — the payload is the link. Announcement, teaser,
   "thrilled to share", a summary that only makes sense once you've read the
   anchor piece. Amplification only; no standalone credit, and **do not submit
-  it** — it's a rejection, not a 5-pt floor.
+  it**.
 - **candidate — Zig's call** — it carries a real hook but leans on the linked
   piece to land. Mark it, name what's missing, and let Zig decide after it posts.
 - **YES** — the post carries a **self-contained technical payload**: the specific
@@ -114,7 +105,8 @@ draft proves; set `Posted URL`, `Posted date`, and the engagement snapshot to
 
 ### 5. Hand off — STOP
 
-Surface to Zig: the draft, the tags/badge to attach, and the standalone verdict.
+Have pigeon read the copy first. Give Zig the draft, tags, badge and verdict.
+For an article, present both together before publication.
 If it stands alone (or is a candidate), note that a separate **gated** submission
 would follow *after* he posts (the thread permalink becomes its contribution
 URL — and the AAIF submit gate still applies: never open the submission issue

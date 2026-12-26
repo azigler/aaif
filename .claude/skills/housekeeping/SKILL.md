@@ -1,59 +1,60 @@
 ---
 name: housekeeping
-description: Project-local mechanical hygiene for the aaif repo. Carries the index-vs-disk drift lint — flags when refs/README.md or CLAUDE.md's skill list fall out of sync with the actual files on disk. Run during a housekeeping pass or before a release. Supplements the global /housekeeping ritual with aaif-specific checks.
+description: Check the aaif references and skill directories against refs/README.md, CLAUDE.md and README.md. Run during housekeeping or before a release.
 ---
 
 # housekeeping (aaif-local)
 
-Mechanical, non-creative hygiene for this repo. This project-local skill
-supplements the global `/housekeeping` ritual with checks specific to the aaif
-harness. It lives here (not in the shared global skill) because the paths it
-checks are aaif-specific.
-
 ## Index-vs-disk drift lint
 
-Two indexes in this repo are hand-maintained and drift silently as files are
-added or removed:
+Check all three hand-maintained indexes when files or skills change:
 
 - `refs/README.md` — the index of the `refs/` archive
 - `CLAUDE.md` — the `.claude/skills/` list (routing table + file-layout tree)
 - `README.md` — the public-facing skills table
 
-⚠️ **`README.md` was added to this lint on 2026-08-01 after it drifted unnoticed.**
-The check covered `CLAUDE.md` only, so a skill added to disk *and* to CLAUDE.md still
-went missing from the public README — and the lint reported `clean` while three
-(`amplify`, `storybook-header`, `housekeeping`) were absent. A lint with a blind spot
-is worse than no lint, because `clean` gets believed. Every hand-maintained index of
-the same on-disk set belongs in the loop; if a fourth index appears, add it here too.
+On 2026-08-01 three skills were missing from the public README while
+the other indexes passed. Add any future index to the same check.
+One index entry covers all per-seat handoffs (aaif-1i4t).
 
 Run this from anywhere in the repo to flag drift. It exits non-zero if any file
 on disk is missing from its index (the common failure).
 
 ```bash
-#!/usr/bin/env bash
-# index-vs-disk drift lint for the aaif harness
-set -uo pipefail
-cd "$(git rev-parse --show-toplevel)" || exit 1
-drift=0
+cd "$(git rev-parse --show-toplevel)" || exit 2
+python3 - <<'PYTHON'
+import os, re, sys
+from pathlib import Path
 
-# 1. refs/ archive vs refs/README.md
-while IFS= read -r f; do
-  rel=${f#refs/}
-  grep -qF "$rel" refs/README.md || { echo "DRIFT: refs/$rel on disk, missing from refs/README.md"; drift=1; }
-done < <(find refs -type f \( -name '*.md' -o -name '*.jsonl' \) ! -name README.md ! -name 'session-handoff--*.md')
-# Per-window handoff notes (refs/.handoff-per-window, aaif-1i4t) are one README row,
-# session-handoff--<window>.md, so the loop skips them by name.
+refs, guide, public = (Path(p).read_text() for p in
+                       ('refs/README.md', 'CLAUDE.md', 'README.md'))
+missing = []
 
-# 2. .claude/skills/ vs CLAUDE.md AND README.md (both are hand-maintained indexes
-#    of the same on-disk set; checking only one is how README.md silently drifted)
-for d in .claude/skills/*/; do
-  s=$(basename "$d")
-  grep -qF "$s" CLAUDE.md   || { echo "DRIFT: skill '$s' on disk, missing from CLAUDE.md"; drift=1; }
-  grep -qF "\`$s\`" README.md || { echo "DRIFT: skill '$s' on disk, missing from README.md skills table"; drift=1; }
-done
+def unreadable(error):
+    raise error
 
-[ "$drift" -eq 0 ] && echo "index-vs-disk: clean" || echo "index-vs-disk: DRIFT (fix the indexes above)"
-exit "$drift"
+for root, _, names in os.walk('refs', onerror=unreadable):
+    for name in names:
+        if name == 'README.md' or re.fullmatch('session-handoff--.*[.]md', name):
+            continue
+        path = Path(root, name)
+        if path.suffix in ('.md', '.jsonl') and str(path.relative_to('refs')) not in refs:
+            missing.append(f'{path} missing from refs/README.md')
+
+for path in Path('.claude/skills').iterdir():
+    if not path.is_dir():
+        continue
+    skill = path.name
+    if not re.search(r'(?<![\w-])' + re.escape(skill) + r'(?![\w-])', guide):
+        missing.append(f'{skill} missing from CLAUDE.md')
+    if f'`{skill}`' not in public:
+        missing.append(f'{skill} missing from README.md')
+
+for item in missing:
+    print('DRIFT:', item)
+print('index-vs-disk:', 'DRIFT' if missing else 'clean')
+sys.exit(int(bool(missing)))
+PYTHON
 ```
 
 When it flags drift, add the missing entry to the index (or remove the phantom

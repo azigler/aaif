@@ -1,6 +1,6 @@
 ---
 name: camp-publish
-description: Land a finished article/tutorial into Andrew Zigler's andrewzigler.com publish pipeline — turn a working draft into a lexicon-valid "camp note" (frontmatter + body transform), validate it actually builds, and land it in the source-of-truth vault so the daily build publishes it. This is the "Publish" step (pipeline step 5) for any written AAIF contribution that ships on andrewzigler.com. Use when a tutorial/blog draft is reviewed and ready to go live; STOP short of the separate, gated AAIF submission.
+description: Prepare a camp note and social post for andrewzigler.com. Coordinate the private preview and approved publication with az3. Use at the Publish step of /submission for articles and tutorials. AAIF submission needs separate approval.
 metadata:
   author: Andrew Zigler
   organization: independent (AAIF Ambassador)
@@ -9,34 +9,19 @@ metadata:
 
 # /camp-publish — publish a finished piece to andrewzigler.com
 
-A reviewed draft becomes a live post at **`andrewzigler.com/feed/<slug>`** by landing a
-**camp note** (a frontmatter-typed markdown file) into the source-of-truth vault. The daily
-build fetches it, prerenders it, and deploys. This skill produces the note, proves it builds,
-and lands it. Private machine/path specifics live in **`.local/camp-publish-infra.md`** — read
-that for the concrete SSH target, vault path, and landing command (this file stays generic per
-the repo's two-tier rule).
+Prepare the camp note and social post together. az3 owns the site build,
+preview, vault write and publication at `andrewzigler.com/feed/<slug>`.
 
 ## When to fire
-- A written contribution (tutorial, blog, devlog) is drafted, reviewed (`/scrutinize` + a cold
-  read), and Zig has okayed the content. This is the **Publish** step of `/submission`.
+- Bring the article and social post to pigeon first. Run `/scrutinize` and
+  arrange the preview for Zig. His yes to this piece is required for Step 3.
 - NOT the AAIF submission — that's a separate, human-gated GitHub issue (`/aaif-review`), only
   after the piece is publicly live.
 
-## The pipeline (know where the note actually goes)
-```
-metis Obsidian vault (SOURCE OF TRUTH)  ──fetch-camp.sh──▶  ~/andrewzigler3/in/camp
-   .../Zettelkasten/camp/YYYYMMDD <slug>.md   (ssh+tar, live)        (a fetch TARGET, not the source)
-                                                       │
-                          andrewzigler3-build.timer (daily, 8pm PT = 03:00Z PDT, 04:00Z PST, on zig-computer)
-                                                       │  Vite + Vike prerender ▶ Vercel deploy
-                                                       ▼
-                                     https://andrewzigler.com/feed/<slug>
-```
-- **Source of truth is the metis Obsidian vault's `camp/` folder** — NOT `in/camp` (clobbered on
-  every fetch) and NOT the `azigler/zettelkasten` git repo (a backup the *fallback* uses).
-- The build pulls camp **live from the vault** at build time. **To make a given day's publish,
-  land the note in the vault BEFORE the 8pm PT build (03:00Z in PDT, 04:00Z in PST; check `systemctl --user list-timers`).** Fallback path (metis down) reads
-  the zettelkasten repo, kept current by metis's backup cron.
+## The pipeline
+
+The daily build fetches the vault's `camp/` folder, replaces the local
+`in/camp/` copy and publishes the rendered pages. The backup is a fallback.
 
 ## Step 1 — Build the publish note
 Start from the reviewed working draft (`submissions/.../TUTORIAL.md`). Produce `PUBLISH.md`:
@@ -80,16 +65,10 @@ A bad note **fails the whole www build and skips the deploy**, so gate on two ch
    ' /path/to/PUBLISH.md
    ```
    (All `<placeholder>` / `{json}` must sit inside backticks or fenced code blocks.)
-2. **Full build prerenders the page** (belt-and-suspenders; the real gate). Copy the note into local
-   `in/camp/` and build without touching metis:
-   ```bash
-   cp PUBLISH.md "~/andrewzigler3/in/camp/YYYYMMDD <slug>.md"
-   cd ~/andrewzigler3 && SKIP_CAMP_FETCH=1 BUILD_TARGET=www-andrewzigler-com \
-     VIKE_CRAWL='{"ignore":"**/sites/zig-computer/**"}' npx vite build
-   # PASS = exit 0 AND out/www-andrewzigler-com/client/feed/<slug>/index.html exists
-   ```
-   `SKIP_CAMP_FETCH=1` stops fetch:camp from clobbering the local note; `in/`+`out/` are gitignored, so
-   this has no lasting/tracked effect (the real 8pm fetch re-pulls from the vault).
+2. **Full build.** Use az3's worktree preview in Step 2.5 for the draft.
+   After approval, az3 must build the final version in a worktree. Require
+   exit 0 and the rendered `feed/<slug>/index.html` in the client output
+   before the vault write. Never stage a draft in the main checkout.
 
 ## Step 2.5 — The preview: the real page, off the website
 
@@ -106,8 +85,8 @@ entirely off the website. Just use the build process then move the result to com
 
 1. Write the draft in the Step 1 shape and run the MDX check (Step 2.1). A placeholder
    `published:` date and a working title are fine; say so in the review message.
-2. **Mail az3 the draft file and the header image** (`post.sh send az3`). az3 runs the
-   command and sends back the address. The page is published under seat az3.
+2. Send az3 the draft, post and header. az3 runs the command and returns
+   the compendium address. Show Zig the post with the rendered article.
 3. Open the address before you give it to Zig: title, header, figures, and phone width
    (390px). Give him the full-design address, which ends in `?raw=1`. The phone menu button
    and MDX live components do not run in a preview: tell him if the draft has them.
@@ -118,11 +97,10 @@ The tailnet staging server (`aaif-stage-review`) that this step used is retired.
 
 ## Step 3 — Land it in the vault, after Zig's yes
 
-Write `PUBLISH.md` to the vault's `camp/` as `YYYYMMDD <slug>.md` (space after the date; the path has
-spaces → quote it). Write it with `~/andrewzigler3/scripts/zk-write.sh create`, the only
-sanctioned write path, never by hand over SSH. Details: **`.local/camp-publish-infra.md`**. Then verify
-the landed file's frontmatter + line count over SSH. Land **before the 8pm PT build (03:00Z PDT, 04:00Z PST)** to catch that
-day's publish.
+After the approved build passes, az3 publishes the assets and uses
+`zk-write.sh create` to land the approved note as `YYYYMMDD <slug>.md` in
+`camp/`. Have az3 run `zk-write.sh read` and compare the frontmatter and
+line count with the approved file. Land before the daily 20:00 PT build.
 
 ## Step 4 — Verify after publish
 After the build runs, load `https://andrewzigler.com/feed/<slug>` (the bare host 308s to `www.`; verify
@@ -144,13 +122,10 @@ Then keep any review gist in sync, and proceed to the (separate, gated) `/aaif-r
 - **Date is the PT date.** The build fires at 8pm PT (03:00Z in PDT, 04:00Z in PST: the timer is in local time); a piece landing the evening of the 8th
   (PT) publishes on the 8th, even though UTC has ticked to the 9th. Filename + `published` use the PT date.
 - **MDX ≠ markdown.** Bare `<word>` or `{obj}` in prose is parsed as JSX and breaks the build. Keep them in code.
-- **Source is the vault, not `in/camp` or the git repo.** Writing to `in/camp` is pointless (clobbered);
-  writing to the zettelkasten repo directly fights the backup cron. Write to the vault.
-- **iCloud path has spaces** — always quote the remote path in ssh/scp.
+- az3 writes through the vault tool. Quote filenames that contain spaces.
 
 ## See also
 - `/submission` — the end-to-end contribution pipeline; this is its Publish step.
 - `/zig-voice` — the draft must be in his voice before it lands here.
 - `/cdn` — host the hero + figures and get the embeddable URLs.
 - `/aaif-review` — the SEPARATE, gated AAIF submission that follows publication.
-- `.local/camp-publish-infra.md` — the private SSH target, vault path, build timer, and landing command.
