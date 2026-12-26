@@ -10,12 +10,8 @@ while read -r _ sha remote old; do
   if [[ $(git rev-parse HEAD) != "$sha" ]]; then
     echo "pre-push: WARNING: the worktree differs from the pushed commit" >&2
   fi
-  slot=()
-  if [[ -f $HOME/.agents/agents/bin/heavy ]]; then
-    slot=(bash "$HOME/.agents/agents/bin/heavy")
-  fi
-  if log=$(JOB_SLOT_PICO_WAIT=600 JOB_SLOT_WAIT_TIMEOUT=600 JOB_SLOT_WAIT_EXPIRED_RC=75 \
-      "${slot[@]}" nice -n 19 bash bin/test-all.sh </dev/null 2>&1) &&
+  # About 10 s here. It takes no place in a queue: a wait would hold the push.
+  if log=$(timeout -k 5s "${AAIF_PUSH_TEST_LIMIT:-60}" nice -n 19 bash bin/test-all.sh </dev/null 2>&1) &&
       [[ ${log##*$'\n'} == AAIF_TESTS_RESULT=ok\ * ]]; then
     echo "${log##*$'\n'}"
   else

@@ -208,7 +208,8 @@ Cut a release only when ALL of these hold:
   Rerun only candidate failures with the installed binary on the same
   tree in a fresh slot. Compare the failing cases and errors. A matching
   baseline failure needs its own task. Hold the release on new failures
-  or incomplete checks. Respect the load limit before each start.
+  or incomplete checks. Start the next one only when
+  `python3 ~/.agents/agents/bin/seat-self-pull-headroom.py --hands` exits 0.
 - If the release needs a wrapper change, that change is on demesne main and the live checkout
   has it, BEFORE the install. Measured on the v0.4.0 canary: a wrapper that came late turned
   three suites red (dotfiles-xcb08).

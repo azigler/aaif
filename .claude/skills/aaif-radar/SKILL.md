@@ -74,7 +74,9 @@ for path in cards:
     own = card['ambassador']['github'].lower() == 'azigler'
     print(json.dumps(dict(recent=month in months, own=own, card=card)))
 PYTHON
+echo "$D/cards.jsonl"   # the next steps read this path; D is gone after this call
 ```
+The clone is private. Remove the printed folder, by its literal path, when the report is written.
 Schema (v1.0) fields that matter: `contribution.detected_type`, `contribution.projects[]`,
 `scoring.base_points`, `scoring.total_points`, `review.confidence`,
 `review.human_review_required`, `dates.recognition_month`, `promotion.promotable`.

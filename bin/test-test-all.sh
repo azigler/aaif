@@ -26,10 +26,14 @@ git add bin/test-green.sh
 expect 0 'ok files=1 ran=1' env GIT_DIR="$tmp/other/.git" bash bin/test-all.sh
 echo 'exit 1' >tests/x/check.sh
 echo 'exit 1' >bin/foo/test.sh
+touch tests/x/run.py bin/selftest.sh bin/foo/verify.py
 printf '%s\n' '# test-all: slow (fixture)' 'touch ran-slow' >bin/tutorial-rig/test.sh
 expect 0 'ok files=2 ran=1 slow-not-run=1 failed=0' bash bin/test-all.sh
 grep -F 'WARNING: unrecognized test, not run: tests/x/check.sh' <<<"$output"
 grep -F 'WARNING: unrecognized test, not run: bin/foo/test.sh' <<<"$output"
+for f in tests/x/run.py bin/selftest.sh bin/foo/verify.py; do
+  grep -F "WARNING: unrecognized test, not run: $f" <<<"$output"
+done
 grep -F 'slow, not run: bin/tutorial-rig/test.sh' <<<"$output"
 [[ ! -e ran-slow ]]
 expect 0 'ok files=2 ran=2 slow-not-run=0 failed=0' bash bin/test-all.sh --all
@@ -37,6 +41,9 @@ expect 0 'ok files=2 ran=2 slow-not-run=0 failed=0' bash bin/test-all.sh --all
 echo 'echo red-output; exit 1' >tests/x/run.sh
 expect 1 'failed files=3 ran=2 slow-not-run=1 failed=1' bash bin/test-all.sh
 grep -F red-output <<<"$output"
+echo 'sleep 20' >tests/x/run.sh
+expect 1 'TIMED OUT tests/x/run.sh' env AAIF_TEST_LIMIT=1 bash bin/test-all.sh
+echo 'echo red-output; exit 1' >tests/x/run.sh
 
 echo foreign >.git/hooks/pre-push
 expect 1 'not our hook' bash bin/install-hooks.sh
@@ -62,3 +69,8 @@ echo 'exit 0' >tests/x/run.sh
 git commit -qam green
 expect 0 'AAIF_TESTS_RESULT=ok' .git/hooks/pre-push < <(push_input)
 [[ $output != *$'\n'* ]]
+echo 'sleep 20' >tests/x/run.sh
+git commit -qam slow
+start=$SECONDS
+expect 0 'WARNING: tests did not pass' env AAIF_PUSH_TEST_LIMIT=1 .git/hooks/pre-push < <(push_input)
+(( SECONDS - start < 10 ))

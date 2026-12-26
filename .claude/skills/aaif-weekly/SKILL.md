@@ -54,7 +54,8 @@ population. Where this file and `/triage` differ, this file wins.
   roster: Part 1b covers it.
 - REPO = `/home/ubuntu/aaif`. Start every Bash call with `REPO=/home/ubuntu/aaif` and use
   `$REPO/...` paths. Shell state does not survive between calls.
-- W = `$(date +%G-W%V)`. Recompute it in every call that needs it.
+- W = `$(date +%F)`: the day, not the week. Two runs in one week shared a file, and the old
+  report passed the proof of the new run. Recompute it in every call that needs it.
 - LEDGER = `$REPO/refs/pulse-ledger.jsonl`, row `aaif-weekly`.
 - REPORT = `$REPO/.local/aaif-weekly/$W.md`. It is private and gitignored, because it can
   quote bead text that names private infra. Next week's run scores it.
@@ -109,7 +110,7 @@ population. Where this file and `/triage` differ, this file wins.
 # model calls are not unattributed. 18o.4 is the cadence bead this pass checks.
 bash /home/ubuntu/.agents/agents/lib/bead-claim.sh touch "$CLAUDE_CODE_SESSION_ID" \
   aaif-ambassador-program-18o.4 aaif-weekly-tick
-REPO=/home/ubuntu/aaif; W=$(date +%G-W%V); mkdir -p "$REPO/.local/aaif-weekly"; cd "$REPO" || exit 1
+REPO=/home/ubuntu/aaif; W=$(date +%F); mkdir -p "$REPO/.local/aaif-weekly"; cd "$REPO" || exit 1
 git status --short | tee "$REPO/.local/aaif-weekly/$W-dirty-before.txt"
 ```
 
@@ -170,7 +171,7 @@ echo "before: open=$opened in_progress=$working ready=$ready"
 ```
 
 Write the `before:` line into REPORT exactly as printed. Part 1's note bead is already in
-these counts. Read last week's REPORT, if one exists, for Step 7's score. Never treat it as current state.
+these counts. Read the newest older REPORT, if one exists, for Step 7's score. Never treat it as current state.
 
 ### Step 2. Walk the populations (the global `/triage`, Step 2)
 
@@ -233,12 +234,11 @@ it files one, goes in Step 6's desk mail. If Part 1 failed, run radar's floor bl
 
 - Run the aaif index-vs-disk lint (`.claude/skills/housekeeping/SKILL.md`, the bash
   block). Fix drift on the spot, and record each fixed path for Step 7's commit.
-- Start `bash bin/test-all.sh --all` via `~/.agents/agents/bin/outlive`
-  and one heavy slot per `/dispatch`. Before Step 6, read the log through
-  completion. Copy the `AAIF_TESTS_RESULT=` line to REPORT and the desk
-  mail's RAN section. File a task the same day for each failed test.
-  If the result is missing, report SKIPPED with the log and assign
-  same-day follow-up to aaif.
+- Run `nice -n 19 bash bin/test-all.sh --all` here, with no heavy slot: it takes about
+  25 s and its browser test needs this server. Give the call a 10 minute limit, because that
+  test first waits for a low load. Copy the `AAIF_TESTS_RESULT=` line to REPORT and the
+  desk mail's RAN section. File a task the same day for each `FAILED` test. A `TIMED OUT`
+  line or a missing result is SKIPPED, not red: name it in RAN.
 - Dirty files from Step 0 are not this pass's. Do not commit them. List them in REPORT.
 - `git worktree list` and `git branch --merged main`: remove a merged worktree or branch
   that this seat created. Leave any other seat's work alone.
@@ -311,7 +311,7 @@ The body stays participant-free (no other ambassador named); radar specifics sta
 private report. Write the body to MAIL first, then send it with the dated ref:
 
 ```bash
-REPO=/home/ubuntu/aaif; W=$(date +%G-W%V); D=$(date +%F)
+REPO=/home/ubuntu/aaif; W=$(date +%F); D=$(date +%F)
 bash ~/.agents/agents/lib/post.sh send desk --from aaif --ref "aaif-weekly-$D" --body-file "$REPO/.local/aaif-weekly/$W-desk.md"
 ```
 
@@ -328,7 +328,7 @@ Believe only a `POST_SEND_RESULT=` line.
   (Step 4c). If the prompt alone carries PULSE_INJECTION_ID, copy it exactly.
 
   ```bash
-  REPO=/home/ubuntu/aaif; W=$(date +%G-W%V); cd "$REPO" || exit 1
+  REPO=/home/ubuntu/aaif; W=$(date +%F); cd "$REPO" || exit 1
   set -eo pipefail
   file=".local/aaif-weekly/$W.md"
   grep -q '^before:' "$file"

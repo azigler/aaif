@@ -41,7 +41,7 @@ while IFS= read -r -d '' f; do
       fi
     fi
     tests+=("$f")
-  elif [[ $f =~ (^|/)(tests?/.*\.sh|(tests?|check|spec)[._-].*|.*[._-](tests?|spec)\..*)$ ]]; then
+  elif [[ $f =~ (^|/)(tests?/.*\.(sh|py|[cm]?[jt]s)|[^/]*selftest[^/]*|verify[^/]*\.(sh|py|[cm]?[jt]s)|(tests?|check|spec)[._-].*|.*[._-](tests?|spec)\..*)$ ]]; then
     echo "WARNING: unrecognized test, not run: $f"
   fi
 done <"$out/files"
@@ -54,13 +54,15 @@ collect() {
   wait "${pids[i]}" && return
   rc=$?
   ((failed+=1))
-  echo "FAILED ${tests[i]} rc=$rc"
+  if (( rc == 124 )); then echo "TIMED OUT ${tests[i]}"; else echo "FAILED ${tests[i]} rc=$rc"; fi
   tail -20 "$out/$i"
 }
 for i in "${!tests[@]}"; do
   if (( i >= 3 )); then collect "$((i-3))"; fi
   echo "run: ${tests[i]}"
-  timeout -k 10s 300s bash "${tests[i]}" </dev/null >"$out/$i" 2>&1 &
+  limit=300
+  if grep -Eq '^# test-all: slow \(.+\)$' "${tests[i]}"; then limit=900; fi
+  timeout -k 10s "${AAIF_TEST_LIMIT:-$limit}" bash "${tests[i]}" </dev/null >"$out/$i" 2>&1 &
   pids+=("$!")
   ((ran+=1))
 done
