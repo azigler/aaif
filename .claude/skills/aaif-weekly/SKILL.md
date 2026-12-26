@@ -342,8 +342,9 @@ Believe only a `POST_SEND_RESULT=` line.
   OUTCOME=done   # or quiet, or partial (radar failed)
   BEADS_FILED=<n>   # Step 6's count; 0 when no later action remains
   SELF_CUT='<Step 4c object: {"before":{...},"after":{...},"proposals":[...]}>'
-  jq -nc --arg ts "$(date -u +%FT%TZ)" --arg w "$W" --arg note "$NOTE" --arg outcome "$OUTCOME" --argjson bf "$BEADS_FILED" --argjson sc "$SELF_CUT" \
-    '{ts:$ts,row:"aaif-weekly",outcome:$outcome,beads_filed:$bf,self_cut:$sc,proof:{kind:"cmd",cmd:("grep -q \"^before:\" .local/aaif-weekly/"+$w+".md && grep -q \"^after:\" .local/aaif-weekly/"+$w+".md")},note:$note}' \
+  INJ=''      # the id of a PULSE_INJECTION_ID=<id> token in your prompt, copied exactly; no token: leave it empty
+  jq -nc --arg ts "$(date -u +%FT%TZ)" --arg w "$W" --arg note "$NOTE" --arg outcome "$OUTCOME" --argjson bf "$BEADS_FILED" --argjson sc "$SELF_CUT" --arg i "$INJ" \
+    '{ts:$ts,row:"aaif-weekly",outcome:$outcome,beads_filed:$bf,self_cut:$sc,proof:{kind:"cmd",cmd:("grep -q \"^before:\" .local/aaif-weekly/"+$w+".md && grep -q \"^after:\" .local/aaif-weekly/"+$w+".md")},note:$note} + (if $i == "" then {} else {injection_id:$i} end)' \
     >> refs/pulse-ledger.jsonl
   tail -1 refs/pulse-ledger.jsonl | jq -e . >/dev/null && echo "ledger row: valid JSON"
   ```
