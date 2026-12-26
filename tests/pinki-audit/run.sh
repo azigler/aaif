@@ -220,6 +220,53 @@ check "global new zig ids since prev" "$TMP/global-delta.json" "sorted(s['global
 check "global prior count and delta render" "$TMP/global-delta.json" "(s['global']['lapsed']['count'],s['global']['lapsed']['prev_count'])" "(3, 2)"
 if grep -qE '^global lapsed +now=3 +prev=2 +new=g-watchdog-lapsed' "$TMP/global-delta.txt"; then ok "global delta render"; else bad "global delta render" "missing"; fi
 
+DELTA="$TMP/global-delta.json"
+check "triage counts an open and new id once" "$DELTA" "[(r['count'],r['open'],r['new']) for r in s.get('triage',[]) if r['seat']=='omega' and r['class']=='lapsed']" "[(1, 1, 1)]"
+check "triage includes old open ids" "$DELTA" "[(r['count'],r['open'],r['new']) for r in s.get('triage',[]) if r['seat']=='omega' and r['class']=='unresolvable']" "[(1, 1, 0)]"
+check "triage skips satisfied recipient id" "$DELTA" "[(r['seat'],r['count'],r['open'],r['new']) for r in s.get('triage',[]) if r['class']=='owed_to_zig']" "[('alpha', 1, 1, 1)]"
+check "triage first run has unknown new count" "$GLOBAL" "[(r['seat'],r['new']) for r in s.get('triage',[]) if r['class']=='lapsed']" "[('omega', None)]"
+if grep -qE '^ +alpha +owed_to_zig +1 +1 +1$' "$TMP/global-delta.txt" &&
+   grep -qE '^ +omega +unresolvable +1 +1 +0$' "$TMP/global-delta.txt"; then
+  ok "triage text by seat and class"
+else
+  bad "triage text by seat and class" "missing counts"
+fi
+
+CUT="$HERE/ledger-cut.jsonl"
+if python3 "$AUDIT" --ledger "$CUT" --cut 2026-10-05 --json "$TMP/cut.json" > "$TMP/cut.txt"; then
+  check "cut includes boundary and untimed row, excludes later resolve and declaration" "$TMP/cut.json" "[r['id'] for r in s['global']['unresolvable']['rows']]" "['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11']"
+  check "cut sets clock" "$TMP/cut.json" "s['window']['now']" 2026-10-05T00:00:00Z
+  check "cut keeps untimed declarations" "$TMP/cut.json" "s['scalars']['promises_total']" 12
+else
+  bad "cut with later resolve" "audit failed"
+fi
+if python3 "$AUDIT" --ledger "$CUT" --cut 2026-10-05 --now 2026-10-02 --json "$TMP/override.json" > /dev/null; then
+  check "now changes clock only" "$TMP/override.json" "(s['scalars']['open'],s['scalars']['global_unresolvable'])" "(11, 0)"
+else
+  bad "cut with now" "audit failed"
+fi
+err=$(python3 "$AUDIT" --ledger "$CUT" --cut bad 2>&1)
+if [[ $? == 2 && $err == *--cut*ISO-8601* ]]; then
+  ok "bad cut exits 2 with ISO error"
+else
+  bad "bad cut" "$err"
+fi
+
+ten=p01,p02,p03,p04,p05,p06,p07,p08,p09,p10
+if python3 "$AUDIT" --ledger "$CUT" --cut 2026-10-05T00:00:01Z --prev "$SNAP" > "$TMP/ten.txt" &&
+   grep -qE "^global unresolvable +now=10 +prev=0 +new=$ten$" "$TMP/ten.txt"; then
+  ok "ten new ids, no suffix"
+else
+  bad "ten new ids" "wrong render"
+fi
+if python3 "$AUDIT" --ledger "$CUT" --now "$NOW" --prev "$SNAP" --json "$TMP/eleven.json" > "$TMP/eleven.txt" &&
+   grep -qE "^global unresolvable +now=11 +prev=0 +new=$ten and 1 more$" "$TMP/eleven.txt"; then
+  ok "eleven new ids, one omitted"
+else
+  bad "eleven new ids" "wrong render"
+fi
+check "JSON keeps all eleven new ids" "$TMP/eleven.json" "','.join(s['global']['unresolvable']['new_since_prev'])" "$ten,p13"
+
 CUSTOM="$TMP/custom.json"
 python3 "$AUDIT" --ledger "$HERE/ledger-global.jsonl" --now "$NOW" --chronic-amends 2 --stale-hours 70 --json "$CUSTOM" > "$TMP/custom.txt" 2>&1
 check "global chronic flag threshold" "$CUSTOM" "s['scalars']['global_chronically_extended']" 3

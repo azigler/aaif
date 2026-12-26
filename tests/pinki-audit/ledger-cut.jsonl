@@ -1,0 +1,15 @@
+{"type":"promise","id":"p01","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p02","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p03","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p04","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p05","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p06","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p07","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p08","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p09","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p10","by":"alpha","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p11","by":"beta","ts":"2026-10-01","until":"2026-10-01"}
+{"type":"promise","id":"p12","by":"beta","until":"2026-10-01"}
+{"type":"resolve","promise":"p12","by":"beta","ts":"2026-10-04T17:00:00-07:00","as":"satisfied"}
+{"type":"resolve","promise":"p11","by":"beta","ts":"2026-10-05T00:00:01Z","as":"satisfied"}
+{"type":"promise","id":"p13","by":"beta","ts":"2026-10-05T00:00:02Z","until":"2026-10-05T01:00:00Z"}
