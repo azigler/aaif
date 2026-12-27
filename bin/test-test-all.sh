@@ -57,6 +57,7 @@ base=$(git rev-parse HEAD)
 touch refs/pulse-ledger.jsonl
 git add refs/pulse-ledger.jsonl
 git commit -qm ledger
+export AAIF_PUSH_RUNNER=env # run here: a scratch repo goes to no other machine
 push_input() {
   echo "HEAD $(git rev-parse HEAD) refs/heads/main $base"
 }
@@ -72,5 +73,5 @@ expect 0 'AAIF_TESTS_RESULT=ok' .git/hooks/pre-push < <(push_input)
 echo 'sleep 20' >tests/x/run.sh
 git commit -qam slow
 start=$SECONDS
-expect 0 'WARNING: tests did not pass' env AAIF_PUSH_TEST_LIMIT=1 .git/hooks/pre-push < <(push_input)
+expect 0 'WARNING: tests did not run to the end (rc=124)' env AAIF_PUSH_TEST_LIMIT=1 .git/hooks/pre-push < <(push_input)
 (( SECONDS - start < 10 ))

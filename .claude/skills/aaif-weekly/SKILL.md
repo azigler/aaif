@@ -234,9 +234,11 @@ it files one, goes in Step 6's desk mail. If Part 1 failed, run radar's floor bl
 
 - Run the aaif index-vs-disk lint (`.claude/skills/housekeeping/SKILL.md`, the bash
   block). Fix drift on the spot, and record each fixed path for Step 7's commit.
-- Run `nice -n 19 bash bin/test-all.sh --all` here, with no heavy slot: it takes about
-  25 s and its browser test needs this server. Give the call a 10 minute limit, because that
-  test first waits for a low load. Copy the `AAIF_TESTS_RESULT=` line to REPORT and the
+- Run `bash ~/.agents/agents/bin/heavy bash bin/test-all.sh`: it goes to pico (about 30 s).
+  Then run each file that it names as `slow, not run` here, one call each, because it needs a
+  part of this server: `JOB_SLOT_NO_PICO="<the reason in the file's slow line>" bash
+  ~/.agents/agents/bin/heavy bash <file>`. Give each call a 10 minute limit: the browser test
+  first waits for a low load. Copy the `AAIF_TESTS_RESULT=` line and each slow result to REPORT and the
   desk mail's RAN section. File a task the same day for each `FAILED` test. A `TIMED OUT`
   line or a missing result is SKIPPED, not red: name it in RAN.
 - Dirty files from Step 0 are not this pass's. Do not commit them. List them in REPORT.

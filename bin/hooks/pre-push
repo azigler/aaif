@@ -10,10 +10,19 @@ while read -r _ sha remote old; do
   if [[ $(git rev-parse HEAD) != "$sha" ]]; then
     echo "pre-push: WARNING: the worktree differs from the pushed commit" >&2
   fi
-  # About 10 s here. It takes no place in a queue: a wait would hold the push.
-  if log=$(timeout -k 5s "${AAIF_PUSH_TEST_LIMIT:-60}" nice -n 19 bash bin/test-all.sh </dev/null 2>&1) &&
-      [[ ${log##*$'\n'} == AAIF_TESTS_RESULT=ok\ * ]]; then
-    echo "${log##*$'\n'}"
+  # The tests run on another machine: about 30 s. The limit ends a wait for a place there.
+  # A hook's Git settings must not reach the runner.
+  log=$(
+    unset $(git rev-parse --local-env-vars)
+    timeout -k 5s "${AAIF_PUSH_TEST_LIMIT:-90}" \
+      "${AAIF_PUSH_RUNNER:-$HOME/.agents/agents/bin/heavy}" bash bin/test-all.sh </dev/null 2>&1
+  )
+  rc=$?
+  result=$(grep '^AAIF_TESTS_RESULT=' <<<"$log" | tail -n 1)
+  if (( rc == 0 )) && [[ $result == AAIF_TESTS_RESULT=ok\ * ]]; then
+    echo "$result"
+  elif [[ -z $result ]]; then
+    printf '%s\n' "$log" "pre-push: WARNING: tests did not run to the end (rc=$rc). Push continues." >&2
   else
     printf '%s\n' "$log" "pre-push: WARNING: tests did not pass. Push continues." >&2
   fi

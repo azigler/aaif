@@ -10,6 +10,11 @@ here="$(cd "$(dirname "$0")" && pwd)"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fails=0
+# A test machine may hold the scrub skill only at its source path.
+skill=skills/scrub-secrets/scrub.py
+if [[ -z ${SCRUB_PY:-} && ! -e $HOME/.claude/$skill && -e $HOME/.agents/agents/$skill ]]; then
+  export SCRUB_PY=$HOME/.agents/agents/$skill
+fi
 
 ok()  { echo "  PASS: $1"; }
 bad() { echo "  FAIL: $1"; fails=$((fails + 1)); }

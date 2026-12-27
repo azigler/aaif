@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# test-all: slow (needs Pillow, which the test machine does not have)
 set -euo pipefail
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
