@@ -5,7 +5,7 @@
 > work is scaffolded, tracked, and built **in the open** — the harness, the
 > research, and the portfolio of shipped contributions. The task list is private.
 >
-> Run `bash bin/test-all.sh` for routine tests. Add `--all` for the browser test.
+> Tests: `bash ~/.agents/agents/bin/heavy bash bin/test-all.sh` runs them on pico, not here.
 
 ## The mission (the objective function)
 
