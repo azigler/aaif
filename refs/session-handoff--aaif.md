@@ -3,39 +3,38 @@ seat: aaif
 session: zig-computer
 window: aaif
 ---
-# Session handoff — 2026-12-27 bf142d2a
+# Session handoff — 2026-12-28 2bb078c1
 
 ## State at offboard
 - Current branch: main, clean after this note
-- Open promises: run `promise-gap.sh open --entity aaif` (one at 09:15 PT: the pinki issue 41 plan)
+- Tasks: run `br ready`. Open promises: run `promise-gap.sh open --entity aaif`
 - In-flight: nothing. No subagents, no builders, no background commands, no test runs.
-- Session timers: six. They end with this session. Create them again from `crons.md` in the private handoff folder of this seat.
+- Session timers: six, alive at offboard. They survive a clear. List them first and create only what is absent, from `crons.md` in the private handoff folder of this seat.
 - Dirty files: none
 - Markers: `.offboard-pending` cleared by this offboard
-- The detail is in the private handoff note of this seat (STATE.md in its ignored private folder): read it first
+- The detail is in the private handoff note of this seat (STATE.md in its ignored private folder): read its last lines first
 
 ## What happened this session (bullets)
-- The owed mutation runs are done and landed
-- dotfiles-mtbpzh is landed and closed. Its ask says what did not run: 76 of 84 mutants of one suite on the new baseline.
-- RULING (Zig, 12-25): no January title or date is approved. "I want something great not just something we've committed to".
-- RULING (Zig, 12-26, "None of them"): the three article subjects are out. No new proposal before the outside answer that we wait for. Then start from the primitives and real tech that a practitioner can build with.
-- The tests of this repo run on the workshop machine through `heavy`; the project guide says so.
+- Three pinki faults are repaired and reviewed
+- The pinki repair is on a local branch. HELD: the push of that branch until the two rented comparison runs of aaif-rsi.48 are over.
+- pinki v0.7.0: the full suite run is green. The merge of PR 42 and the release wait for Tue 12-29.
+- The tool of aaif-hp8 has its own repo and its own tests, version 0.1.1.
+- The change of words for aaif-hp8.3 is reviewed (SHIP) and ready. HELD: its landing ask until the owner of the app mails that the app reads the new heading.
 - The agentgateway report (aaif-z9d) waits for Zig: his own words, or drop it. Nothing is posted.
 
 ## Friction
-- One mail carried a made-up task id as its ref → one-off (harmless; the next mail had none)
-- A page test that pressed a button behind an open form gave a false finding → one-off (reported, and the owner repaired the page)
+- A launch script took the label without its prefix and refused → one-off
+- The first port of a test suite lost five checks that the old suite had; the review found them and planted faults prove the repair → one-off
 
 ## Proposed practices — where each one landed (Step 2.6)
 - none this session
 
 ## What's next
-- NEXT: aaif creates its six session timers again and runs today's check of pinki issue 41 by hand BY 2026-12-27T19:00:00Z
-- Mon 12-28: the gate run for pinki v0.7.0 (aaif-rsi.44). Read the estate channel first: the test VM is set up anew that day.
-- Mon 12-28 and Tue 12-29: score the expectations that the timers name
-- Tue 12-29: merge pinki PR 42 if issue 41 has no new feedback, then release or hold v0.7.0
+- NEXT: aaif files the landing ask of aaif-hp8.3 when the app reads the new heading BY 2026-12-28T22:30:00Z
+- Mon 12-28: the timers from 09:19 PT score the expectations that they name
+- Tue 12-29: merge pinki PR 42 if issue 41 has no new feedback, then release v0.7.0
+- Sat 01-02: the page with three moving portals and one Ask (dotfiles-tc92tg)
 
 ## Warnings / watch-outs
 - This repo is public. Names of private repos, machines and mail text stay in the private folder.
-- Start no suite on the workshop machine until the estate channel says that it is free (expected 10:30 PT, 14:00 PT at the latest).
-- The daily clear of 12-27 is done with this offboard.
+- Do not push the pinki repair branches before the comparison runs end.
