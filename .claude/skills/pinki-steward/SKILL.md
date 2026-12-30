@@ -250,7 +250,9 @@ on `main`, push an annotated tag `vX.Y.Z` (the release workflow builds the asset
 `cargo install --path ~/pinki --locked` and confirm `pinki --version`. Mail the desk the
 tag as NEWS, not as a gate. Then put the same version in the test VM, where the landing
 suites run: `bash ~/.agents/agents/scheduler/gate-pico-pinki.sh` (two versions made a suite red
-there only, dotfiles-cpzln). The check on the next day looks at the estate on it.
+there only, dotfiles-cpzln). Then change the pinki row of `ubuntu.setup.tsv` in dotfiles: the
+version, the commit of the tag, and the sha256 of its codeload archive. Without it a new
+server gets the old release (dotfiles-80vken). The check on the next day looks at the estate on it.
 
 ## Step 6 — OUTPUTS, every tick
 
