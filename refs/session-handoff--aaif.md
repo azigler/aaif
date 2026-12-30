@@ -3,46 +3,43 @@ seat: aaif
 session: zig-computer
 window: aaif
 ---
-# Session handoff — 2026-12-29 2e2d017e
+# Session handoff — 2026-12-30 224369b5
 
 ## State at offboard
 - Current branch: main, clean after this note
 - Tasks: run `br ready`. Open promises: run `commitments --kind promise` and look for aaif
 - In-flight: nothing. No subagents, no builders, no background commands, no test runs.
-- Session timers: two, alive at offboard. They survive a clear. List them first and create only what is absent, from `crons.md` in the private handoff folder of this seat.
+- Session timers: none. Two reminders are scheduled mails to this seat (Wed 08:00 PT landings, Wed 09:23 PT pinki check), and one for Fri 01-01, 12:45 PT.
 - Dirty files: none
 - Markers: `.offboard-pending` cleared by this offboard
 - The detail is in the private handoff note of this seat (STATE.md in its ignored private folder): read its last block first
 
 ## What happened this session (bullets)
-- Nine changes went live or are ready to land
-- Live and closed: the warning between repos (aaif-1gk), the new heading of the session start (aaif-hp8.3), one reading command for promises, steers and expectations (aaif-e3x), the end of an order also reaches a seat that only mail wakes (dotfiles-3owic7), the old commit hook is gone (dotfiles-jowa8r), the repaired mutation harness of the mail notices (dotfiles-erqknf).
-- Asked: the large cut of old board code (dotfiles-4wu0hg with dotfiles-52gwaj.2), and tests that do not depend on the speed of the machine (dotfiles-ppetyc).
-- HELD: the landing of the board cut until Wed 2026-12-30 07:00 PT.
-- HELD: the release of the title hint (dotfiles-fw6cic) until Tue 2026-12-29 16:00 PT.
-- HELD: the push of the pinki repair branches until the two rented comparison runs of aaif-rsi.48 are over.
-- Built, reviewed and NOT landed, on purpose: a rule for parent tasks (dotfiles-db82qk) and a scan that follows helpers (aaif-bkq). Each close reason says why.
-- RULING 2026-12-28 (Zig, walk): the agentgateway report is dropped (aaif-z9d). Nothing was posted.
-- The part of this seat in the recovery plan is delivered (dotfiles-y8d6kp); the proof is promised for Fri 2027-01-01.
+- A desk object, a new pinki and four asks are done
+- pinki v0.7.0 is released and installed; issue 41 is closed, PR 42 is merged.
+- The desk object for Zig has its yes. The live version is due Thu 12-31, 20:00 PT, from warden.
+- Two numbers for the mist of that picture failed their tests against sealed judgements. The mist is only weather now. One true force is left: how much moves, by the hour.
+- 36 kinds of train cars passed three blind readers.
+- Asked and waiting for a train: the steers release (dotfiles-fw6cic, aaif-hp8), the end of the pillar labels (dotfiles-ju1vy1), the cut of old board code (dotfiles-4wu0hg with dotfiles-52gwaj.2), and at most one mail a day for a busy file (aaif-90cr).
+- The old refactor plan (aaif-oylh) is closed. Its three open children stand alone.
+- HELD: the push of the pinki repair branch until the two rented comparison runs of aaif-rsi.48 are over (Sun 01-03).
+- RULING 2026-12-29 (Zig, via the desk): he walks the first steps of the recovery document himself on Fri 01-01, 14:00 PT, on a virtual machine of ours, and he makes the read-only GitHub token himself.
 
 ## Friction
-- A change of a hook broke its mutation harness, and nothing said so for a day → dotfiles-erqknf, the harness proves its own copy first now
-- Timing cases turned red by chance on a busy machine → dotfiles-ppetyc
-- A cut in the middle of a list of mutants shifted their numbers → repaired in the same branch, with a guard
-- Clock times written from memory were wrong three times in one morning → one-off, the notes take `date` now
+- A retry loop around the dispatcher got one wake mail for each refusal → filed dotfiles-0ssnl2
+- Gemini sees only the folder where it starts, so pictures in a temporary folder are missing for it → written into the memory of this seat
+- Clock times written from memory were wrong again → one-off, the notes take `date`
 
 ## Proposed practices — where each one landed (Step 2.6)
-- What a seat asks of Zig gets its task in the same turn → written into the shared guide by its owner
-- Count who had a prompt and saw nothing, not only the rows that exist → lesson of the scored expectation of aaif-hp8.2
+- Write the rule of a test down, with its hash, before anybody sees the data → used three times this session, in the private folder of the desk object; no estate rule proposed
 
 ## What's next
-- NEXT: aaif has the release of the title hint (dotfiles-fw6cic) in the landing queue BY 2026-12-31T02:00:00Z
-- Tue 12-29, 09:53 PT: the timer reads pinki issue 41, merges PR 42 and releases v0.7.0 if there is no new feedback
-- Tue 12-29, 10:00 PT: answers of the walk on aaif-lv8, dotfiles-tt08hw and dotfiles-o5xnqp
-- Fri 01-01: the recovery proof
-- Sat 01-02: the page with three moving portals and one Ask (dotfiles-tc92tg)
+- NEXT: studio has the word of three readers on the ladder of water and mist BY 2026-12-31T04:00:00Z
+- Wed 12-30, 08:00 PT: look at the landings; after the steers release, resolve pr-aaif-231 and remove the landed worktrees
+- Wed 12-30, 09:23 PT: the check on the day after the pinki release
+- Fri 01-01: the recovery proof in the morning, Zig's walk at 14:00 PT
 
 ## Warnings / watch-outs
 - This repo is public. Names of private repos, machines and mail text stay in the private folder.
-- Words of outsiders never go into a brief; the builder reads them from a file or a URL.
-- Withdrawn: the hint to Zig that an old window may be closed. It is harmless.
+- Do not open the key of the ladder before its readers have run.
+- Do not try a third number for the mist on the same days.
