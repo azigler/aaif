@@ -99,9 +99,9 @@ calendar month, and late entries are not recalculated, so the weekly run is also
 timer. From the same own-issues list, count azigler `[Submission]` issues whose `created_at` falls
 in the current month (PT):
 ```bash
-M=$(date +%Y-%m)   # PT, the program's month for our purposes
+M=$(date +%Y-%m)   # PT, the program's month for our purposes; created_at is UTC, so localtime turns it into PT
 gh api --paginate "repos/aaif/ambassadors/issues?state=all&creator=azigler&per_page=100" \
-  --jq "[.[] | select(.pull_request==null) | select(.title|startswith(\"[Submission]\")) | select(.created_at|startswith(\"$M\"))] | length"
+  --jq "[.[] | select(.pull_request==null) | select(.title|startswith(\"[Submission]\")) | select(.created_at|fromdate|localtime|strftime(\"%Y-%m\")==\"$M\")] | length"
 ```
 - **≥1** → floor met; the report says so, with the issue number.
 - **0 and day-of-month < 8** → report the anchor in flight (the in-progress `submission:`/spec bead,
