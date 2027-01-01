@@ -1,6 +1,6 @@
 ---
 name: aaif-weekly
-description: Run aaif's headless weekly pass on Saturday at 15:00 PT or on demand. Run radar, pinki upkeep, task triage, monthly floor, housekeeping, tests and reflection. Record a ledger row, one desk mail and the weekly handoff.
+description: Run aaif's headless weekly pass on Saturday at 15:00 PT or on demand. Run radar, pinki upkeep, task triage, monthly floor, housekeeping, tests and reflection. Record a ledger row, one report to this seat and the weekly handoff.
 ---
 
 # /aaif-weekly — the radar, then close the loop on aaif's own work
@@ -12,7 +12,7 @@ retired radar timer on 2026-10-15, on the same Sat 15:00 PT calendar.
 
 The scheduler runs `~/.agents/agents/scheduler/pulse-headless.sh` in its own session (dotfiles-q08qrf).
 `aaif-weekly` is an address. No window opens. Finish with the ledger row
-and one desk mail. Record pending decisions and continue without waiting.
+and one report. Record pending decisions and continue without waiting.
 
 Goal: `br ready` stays a list Zig and this seat can trust, and the repo carries no drift.
 
@@ -34,7 +34,7 @@ text at demesne 1c31ea2d, `agents/skills/pulse/reference/weekly.md`) bind every 
    keep/close/fold comment on every bead walked (Step 2). Never defer: a bead that may come
    back closes with `REOPEN-ON:` or `REOPEN-IF:`.
 2. Broken work -> beads: every BROKEN, SKIPPED or SUGGESTION item that needs later action
-   is a bead in aaif's store, its id quoted in the desk mail, and `beads_filed` on the
+   is a bead in aaif's store, its id quoted in the report, and `beads_filed` on the
    ledger row (Step 6, Step 7).
 3. Refresh `refs/session-handoff--aaif-weekly.md` at the weekly address (Step 8).
 4. Evidence + no read-only triage: bead triage runs in this write-capable session, never in
@@ -59,12 +59,12 @@ population. Where this file and `/triage` differ, this file wins.
 - LEDGER = `$REPO/refs/pulse-ledger.jsonl`, row `aaif-weekly`.
 - REPORT = `$REPO/.local/aaif-weekly/$W.md`. It is private and gitignored, because it can
   quote bead text that names private infra. Next week's run scores it.
-- MAIL = `$REPO/.local/aaif-weekly/$W-desk.md`, the one desk mail body.
+- SUMMARY = `$REPO/.local/aaif-weekly/$W-summary.md`, the four-part report of Step 6.
 
 ## Hard rules
 
-1. Timer lane: never AskUserQuestion. A decision only Zig can make goes in part 3 of
-   the ONE desk mail (Step 6), which every run sends. Do not wait for an answer.
+1. Timer lane: never AskUserQuestion. A decision only Zig can make gets a
+   `human:` bead and goes in part 3 of the report (Step 6). Do not wait for an answer.
 2. The AAIF hard rules in `CLAUDE.md` hold. This pass never opens, comments on or submits
    anything on an AAIF surface. It never names, ranks or compares other ambassadors in a
    bead, a comment, a commit or the ledger. Nothing from `.local/` goes into a tracked
@@ -114,7 +114,7 @@ REPO=/home/ubuntu/aaif; W=$(date +%F); mkdir -p "$REPO/.local/aaif-weekly"; cd "
 git status --short | tee "$REPO/.local/aaif-weekly/$W-dirty-before.txt"
 ```
 
-A non-zero exit from the touch line is a defect to report in the desk mail, not a reason to
+A non-zero exit from the touch line is a defect to name in the report, not a reason to
 stop the pass.
 
 Files listed there were dirty BEFORE this pass. They are not this pass's to commit.
@@ -135,7 +135,7 @@ in `.local/radar/`) and Output 2 (the closed `note` bead). Three overrides insid
 - **No commits in Part 1.** Create and close the note in the private store.
   Leave scorecard changes to both submission ledgers for Step 7's commit.
 - **Notify goes through Step 6.** A notable radar finding that needs Zig's decision goes in
-  the one desk mail, plus the P1 `human:` bead radar's Notify section shapes (a menu).
+  the report, plus the P1 `human:` bead radar's Notify section shapes (a menu).
   News with no decision goes in the ledger note. This seat sends no push itself.
 
 If the radar fails (for example, the private repo is unreachable), record
@@ -149,7 +149,7 @@ own. Read `.claude/skills/pinki-steward/SKILL.md` and run its Steps 0 to 6, with
 
 - **Its commit waits for Step 7.** Write its own `pinki-steward` ledger row, which has its own
   proof, and commit that with this pass's row.
-- **Its findings go in Step 6's one desk mail.** It sends none of its own. Its post on
+- **Its findings go in Step 6's report.** It sends no mail of its own. Its post on
   #pinki-incorporation stays.
 
 A failure here is `pinki: failed:<why>` in REPORT, and Part 2 goes on. When a release is due and
@@ -227,8 +227,8 @@ The floor is one public, project-tied contribution per month (`CLAUDE.md`, Caden
 Part 1 already runs the floor guard (radar's floor block). It checks the
 `floor-ruled-<YYYY-MM>` label, so it never asks Zig again about a month he has ruled on.
 Do NOT run a second guard here. Copy radar's `floor:` result into REPORT. Its menu, if
-it files one, goes in Step 6's desk mail. If Part 1 failed, run radar's floor block alone. If that fails too (it needs `gh`), record
-`floor: unknown` in REPORT and raise no desk item for it.
+it files one, goes in Step 6's report. If Part 1 failed, run radar's floor block alone. If that fails too (it needs `gh`), record
+`floor: unknown` in REPORT and raise no question for it.
 
 ### Step 4. Housekeeping
 
@@ -239,7 +239,7 @@ it files one, goes in Step 6's desk mail. If Part 1 failed, run radar's floor bl
   part of this server: `JOB_SLOT_NO_PICO="<the reason in the file's slow line>" bash
   ~/.agents/agents/bin/heavy bash <file>`. Give each call a 10 minute limit: the browser test
   first waits for a low load. Copy the `AAIF_TESTS_RESULT=` line and each slow result to REPORT and the
-  desk mail's RAN section. File a task the same day for each `FAILED` test. A `TIMED OUT`
+  RAN part of the report. File a task the same day for each `FAILED` test. A `TIMED OUT`
   line or a missing result is SKIPPED, not red: name it in RAN.
 - Dirty files from Step 0 are not this pass's. Do not commit them. List them in REPORT.
 - `git worktree list` and `git branch --merged main`: remove a merged worktree or branch
@@ -294,12 +294,12 @@ The ledger row's `proof` names `.local/aaif-weekly/` on purpose; only its `note`
 checked. Also read the added lines yourself for any other ambassador's name or handle. A hit
 means: edit the comment or close reason, then re-run.
 
-### Step 6. The one desk mail — EVERY run (Zig, Ruling 4, 2026-10-16)
+### Step 6. The report — EVERY run (Zig, 2026-12-31, `dotfiles-5jcgfn`)
 
-Every run ends with ONE desk mail, even a quiet run. Zig, at the desk, 2026-10-16
-~17:1x PT: "all of the seats' weekly pulses ... end by making some suggestions for
-things to do. Whenever these pulses run they should always report that or mail that to
-the desk." A run with no desk mail is incomplete. The body has four parts, in this order:
+Every run ends with ONE report, even a quiet run. The run does not mail it itself. Zig, 2026-12-31:
+"it might make more sense for those weeklies to just report directly to their owners, who
+can then report up to the desk if they need to escalate or report things." This replaces
+the desk mail of Ruling 4 (2026-10-16); its four parts stay, in this order:
 
 1. **RAN:** what the run did and how it went. Name anything skipped or broken. Give the
    self-cut before and after numbers and each waiting merge proposal (Step 4c).
@@ -308,25 +308,26 @@ the desk." A run with no desk mail is incomplete. The body has four parts, in th
    default; or "none".
 4. **NOTES:** anything else about the run.
 
-Before sending, file a bead in aaif's OWN store for every BROKEN, SKIPPED or SUGGESTION
+Before you write it, file a bead in aaif's OWN store for every BROKEN, SKIPPED or SUGGESTION
 item that needs later action (a `human:` bead when Zig must rule), and quote each bead id
-beside its item in the mail. A later action written only in prose is lost. Count them:
+beside its item in the report. A later action written only in prose is lost. Count them:
 that number is `beads_filed` on the ledger row (Step 7); write 0 explicitly when no later
 action remains. Never file another seat's work in aaif's store: mail that seat instead.
 
 The body stays participant-free (no other ambassador named); radar specifics stay in the
-private report. Write the body to MAIL first, then send it with the dated ref:
+private report. Write the four parts to SUMMARY.
 
-```bash
-REPO=/home/ubuntu/aaif; W=$(date +%F); D=$(date +%F)
-bash ~/.agents/agents/lib/post.sh send desk --from aaif --ref "aaif-weekly-$D" --body-file "$REPO/.local/aaif-weekly/$W-desk.md"
-```
+**The last message of the run is the delivery.** `pulse-headless.sh` mails it to this seat,
+signed `pulse/aaif-weekly`, cut at 1500 characters. So keep the last message below 1500
+characters: the verdict, each question for Zig with its bead id, each broken item, and the
+full path of SUMMARY. Do not send it with `post.sh` too.
 
-Believe only a `POST_SEND_RESULT=` line.
+**The seat in its window reads that mail and SUMMARY.** It mails the desk only what needs
+Zig. On a run by hand in the window, the seat does this itself at the end.
 
 ### Step 7. Report, ledger, commit
 
-- Score last week: each desk item, accepted, declined or not yet answered.
+- Score last week: each question for Zig, accepted, declined or not yet answered.
 - Repeat the Step 1 snapshot with `after:` in place of `before:` and write it to REPORT.
 - REPORT also lists each action with its bead id and the evidence used, and the radar
   result from Part 1 and the pinki result from Part 1b.
@@ -376,9 +377,10 @@ printf '%s\n' "$note"
 ```
 
 On a mismatch, stop the handoff and report the error. Never write the
-main seat's note. Include the verdict, next owners, tasks touched and desk
-mail reference. Preserve the seat header with `handoff_stamp_seat`. Commit
-the note by explicit path with Step 7. End the session after the verdict.
+main seat's note. Include the verdict, next owners, tasks touched and the
+path of SUMMARY. Preserve the seat header with `handoff_stamp_seat`. Commit
+the note by explicit path with Step 7. Then give the last message of Step 6
+and end the session.
 
 ## Budget
 

@@ -19,7 +19,7 @@ weekly session (see `/offboard`, one-shot reminders).
 
 Rules:
 - Never use AskUserQuestion.
-- Inside `/aaif-weekly` its findings go in that run's one desk mail. Alone, it sends one of its
+- Inside `/aaif-weekly` its findings go in that run's report. Alone, it sends one of its
   own: `bash ~/.agents/agents/lib/post.sh send desk --body-file F`.
 - File a P1 `human:` bead only when Zig must decide something.
 
