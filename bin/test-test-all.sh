@@ -48,8 +48,15 @@ echo 'echo red-output; exit 1' >tests/x/run.sh
 echo foreign >.git/hooks/pre-push
 expect 1 'not our hook' bash bin/install-hooks.sh
 [[ $(<.git/hooks/pre-push) == foreign ]]
-rm .git/hooks/pre-push
+[[ -z $(git config core.hooksPath) ]]
+cp bin/hooks/pre-push .git/hooks/pre-push # our copy from before: the installer removes it
+git config core.hooksPath elsewhere
+expect 1 'not ours' bash bin/install-hooks.sh
+[[ $(git config core.hooksPath) == elsewhere ]]
+git config --unset core.hooksPath
 bash bin/install-hooks.sh
+[[ $(git config core.hooksPath) == bin/hooks && ! -e .git/hooks/pre-push ]]
+bash bin/install-hooks.sh # a second run is safe
 git config user.name tester
 git config user.email tester@example.org
 git commit -qm base
@@ -61,17 +68,17 @@ export AAIF_PUSH_RUNNER=env # run here: a scratch repo goes to no other machine
 push_input() {
   echo "HEAD $(git rev-parse HEAD) refs/heads/main $base"
 }
-[[ -z $(push_input | .git/hooks/pre-push 2>&1) ]]
+[[ -z $(push_input | bin/hooks/pre-push 2>&1) ]]
 git add tests/x/run.sh
 git commit -qm red
-expect 0 'WARNING: tests did not pass' .git/hooks/pre-push < <(push_input)
+expect 0 'WARNING: tests did not pass' bin/hooks/pre-push < <(push_input)
 grep -F 'AAIF_TESTS_RESULT=failed' <<<"$output"
 echo 'exit 0' >tests/x/run.sh
 git commit -qam green
-expect 0 'AAIF_TESTS_RESULT=ok' .git/hooks/pre-push < <(push_input)
+expect 0 'AAIF_TESTS_RESULT=ok' bin/hooks/pre-push < <(push_input)
 [[ $output != *$'\n'* ]]
 echo 'sleep 20' >tests/x/run.sh
 git commit -qam slow
 start=$SECONDS
-expect 0 'WARNING: tests did not run to the end (rc=124)' env AAIF_PUSH_TEST_LIMIT=1 .git/hooks/pre-push < <(push_input)
+expect 0 'WARNING: tests did not run to the end (rc=124)' env AAIF_PUSH_TEST_LIMIT=1 bin/hooks/pre-push < <(push_input)
 (( SECONDS - start < 10 ))
